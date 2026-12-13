@@ -43,6 +43,23 @@ Traditional tools are great at organizing work. Autopsy is built to **protect yo
 - **Priority-Aware Severity** — Critical tasks get appropriately urgent risk scores
 - **Team Load Analysis** — Factors in workload when assessing risk severity
 
+## 🎬 Demo
+
+A walkthrough of sign-in, the dashboard, project boards, task creation and the risk monitor:
+
+[▶ Watch the demo video](docs/demo/autopsy-demo.mp4)
+
+<video src="docs/demo/autopsy-demo.mp4" controls muted width="100%"></video>
+
+### Screenshots
+
+| | |
+|---|---|
+| ![Login](docs/demo/01-login.png)<br>**Sign in** | ![Dashboard](docs/demo/02-dashboard.png)<br>**Dashboard** — risk score per project, breakdown and alerts |
+| ![Projects](docs/demo/03-projects.png)<br>**Projects** — search and filter | ![Project board](docs/demo/04-project-board.png)<br>**Project board** — tasks by status, live risk score |
+| ![Add task](docs/demo/05-add-task.png)<br>**Add task** — priority, due date, assignees | ![Risks](docs/demo/06-risks.png)<br>**Risk monitor** — timeline, signals and top at-risk tasks |
+| ![Settings](docs/demo/07-settings.png)<br>**Settings** | |
+
 ## 📁 Project Structure
 
 ```
