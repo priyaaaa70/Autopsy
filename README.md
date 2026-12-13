@@ -51,6 +51,203 @@ autopsy/
 ├── server/     # Express.js backend (Node.js + MongoDB)
 ```
 
+## 🏗️ Architecture
+
+Autopsy is a MERN application: a React single-page app talks to an Express REST API, which stores data in MongoDB and calls an LLM (Llama 3.3 on Groq) to explain project risks.
+
+```mermaid
+flowchart LR
+    subgraph Browser["Browser — React SPA (Vite)"]
+        Pages["Pages<br/>Dashboard · Projects · Risks · Settings"]
+        Auth["AuthProvider + useAuth()"]
+        Api["services/api.js<br/>Axios + token refresh"]
+        Pages --> Auth
+        Pages --> Api
+        Auth --> Api
+    end
+
+    subgraph Server["Express API (Node.js)"]
+        MW["Middleware<br/>CORS · JSON · cookies · JWT · rate limits · validation"]
+        Ctrl["Controllers"]
+        Svc["Services<br/>risk evaluator · insights · LLM"]
+        Err["Global error handler"]
+        MW --> Ctrl --> Svc
+        Ctrl -. errors .-> Err
+    end
+
+    DB[("MongoDB<br/>Mongoose")]
+    LLM["Groq API<br/>llama-3.3-70b-versatile"]
+    Mail["SMTP (Gmail)<br/>verification & reset emails"]
+
+    Api -- "REST /api/*<br/>Bearer token + refresh cookie" --> MW
+    Ctrl --> DB
+    Svc --> DB
+    Svc --> LLM
+    Ctrl --> Mail
+```
+
+### Request pipeline
+
+Every API request passes through the same steps, in this order (`server/src/app.js`):
+
+1. **Database connection.** It is reused across requests, which also works on serverless hosts.
+2. **CORS** for the frontend URL, with credentials, so cookies are sent.
+3. **JSON body parser and cookie parser.**
+4. **Router**, then per route:
+   1. `verifyJWT` (protected routes)
+   2. a rate limiter (auth and insight routes)
+   3. `express-validator` rules
+   4. `validate`
+5. **Controller.** It checks project membership and role, then uses models and services.
+6. **404 handler, then the global error handler.** Every error, including validation, auth, invalid IDs and rate limits, returns JSON in the same `ApiResponse` shape:
+
+   ```json
+   { "statusCode": 422, "data": null, "message": "...", "success": false, "errors": [] }
+   ```
+
+### Backend layers
+
+| Layer | Folder | Responsibility |
+|-------|--------|----------------|
+| Routes | `routes/` | URL → middleware chain → controller |
+| Middleware | `middlewares/` | JWT auth, rate limits, validation result, 404 and error handling |
+| Validators | `validators/` | Request body rules (`express-validator`) |
+| Controllers | `controllers/` | HTTP handling, membership and role checks, responses |
+| Services | `services/` | Risk detection, insight caching, LLM calls |
+| Models | `models/` | Mongoose schemas and indexes |
+| Utils | `utils/` | Shared constants (statuses, roles, risk types), errors, cookies, mail, project access |
+
+### Data model
+
+```mermaid
+erDiagram
+    USER ||--o{ PROJECT : "owns"
+    USER }o--o{ PROJECT : "is a member (role)"
+    PROJECT ||--o{ TASK : "has"
+    USER ||--o{ TASK : "owns / is assigned"
+    PROJECT ||--o{ RISK_SIGNAL : "has"
+    TASK ||--o{ RISK_SIGNAL : "raises"
+    PROJECT ||--o| INSIGHT : "cached AI insight"
+
+    USER {
+        string username
+        string email
+        string password "bcrypt hash"
+        string refreshToken "current token, rotated on refresh"
+    }
+    PROJECT {
+        string name
+        date deadline
+        string status "pending | active | completed | archived"
+        array members "user + role: admin | project_admin | member"
+        date risksEvaluatedAt
+    }
+    TASK {
+        string title
+        string status "Todo | In Progress | Done"
+        string priority "Low | Medium | High | Critical"
+        date dueDate
+        number statusChanges
+        date lastActivityAt
+    }
+    RISK_SIGNAL {
+        string type "STAGNATION | STATUS_FLAPPING | OVERDUE"
+        number severity "1-5"
+        string status "open | acknowledged | resolved"
+        boolean autoResolved
+    }
+    INSIGHT {
+        string insight "LLM text"
+        number lastRiskCount
+        date generatedAt
+    }
+```
+
+All allowed values (statuses, priorities, roles, risk types) are defined once, in `server/src/utils/constants.js`.
+
+### Roles
+
+| Action | Admin | Project admin | Member |
+|--------|:-----:|:-------------:|:------:|
+| View the project, its tasks and risks; change task status | ✓ | ✓ | ✓ |
+| Create, edit and delete tasks; add members | ✓ | ✓ | |
+| Remove members | ✓ | plain members only | |
+| Change roles; edit or delete the project | ✓ | | |
+
+The project owner cannot be removed, and the owner's role cannot be changed. The client hides controls that the user's role does not allow. The server enforces the same rules.
+
+### Risk detection and AI insights
+
+The rule-based risk engine is in `services/taskRiskEvaluator.js`. It checks each task against three rules:
+
+| Signal | Raised when |
+|--------|-------------|
+| `STAGNATION` | an open task has had no activity for more than 3 days |
+| `STATUS_FLAPPING` | the task's status has changed 3 or more times |
+| `OVERDUE` | an open task is past its due date |
+
+- **Severity** is a whole number from 1 to 5. It is based on:
+  - task priority
+  - how long the problem has lasted
+  - how many open tasks the owner has
+  - how many rules the same task triggers
+- **Re-running:** the evaluator can run any number of times. It recomputes severity from the task each time, so repeated runs do not raise it.
+- **Auto-resolution:** when a stagnation or overdue condition ends, its signal is resolved automatically.
+- **Dismissals:** a risk that a user resolves is not raised again until the task has new activity.
+
+```mermaid
+sequenceDiagram
+    participant UI as React client
+    participant API as Express API
+    participant Eval as Risk evaluator
+    participant DB as MongoDB
+    participant LLM as Groq (Llama 3.3)
+
+    UI->>API: PATCH task status / PUT task
+    API->>DB: save task
+    API->>Eval: evaluateTaskRisk(task)
+    Eval->>DB: create / update / resolve risk signals
+
+    UI->>API: GET project risks (Risks page)
+    API->>Eval: refresh project (at most every 5 min)
+    Note over Eval,DB: atomic claim on risksEvaluatedAt,<br/>so parallel requests check only once
+    Eval->>DB: re-check every task (this is how stagnation is found)
+    API-->>UI: risks, risk score, timeline
+
+    UI->>API: GET /api/insights/:projectId
+    API->>DB: open risk signals + cached insight
+    alt cache valid (same risks, under 10 min old)
+        API-->>UI: cached insight
+    else
+        API->>LLM: prompt with the open risk signals
+        LLM-->>API: summary, patterns, 3 actions
+        API->>DB: store insight
+        API-->>UI: new insight
+    end
+```
+
+**Why risks are checked when they are read:** stagnation means that *nothing happened* to a task, so no task update can trigger the check. Instead, the project is re-checked when its risks are read, at most once per 5 minutes. This works on serverless hosting, where no background job runs.
+
+### Authentication
+
+| Token | Lifetime | Stored in | Sent as |
+|-------|----------|-----------|---------|
+| Access token (JWT) | `ACCESS_TOKEN_EXPIRY` (15 minutes in `.env.example`) | the client's `localStorage` | `Authorization: Bearer` header |
+| Refresh token (JWT) | `REFRESH_TOKEN_EXPIRY` (7 days in `.env.example`) | an `httpOnly` cookie, which JavaScript cannot read | cookie on `POST /api/auth/refresh-token` |
+
+- **Rotation:** each refresh issues a new refresh token, and the old one stops working.
+- **Expired access token:** the Axios interceptor gets a 401, refreshes the token *once* (requests that fail at the same moment share that one refresh), then retries the request.
+- **Logout:** clears both cookies and invalidates the refresh token on the server.
+- **Protection:**
+  - Login and forgot-password give the same answer whether or not an account exists.
+  - The auth routes are rate limited.
+  - Passwords are hashed with bcrypt.
+
+### Deployment
+
+- **API:** deployed as a Vercel serverless function (`server/vercel.json`). In production, Express trusts the proxy, so rate limits apply per real client IP. The auth cookies use `SameSite=None; Secure`, because the frontend runs on a different domain.
+- **Client:** a static Vite build (`npm run build` → `client/dist`). Any static host can serve it. Set `VITE_API_URL` to the API URL.
+
 ## 🚀 Getting Started
 
 ```bash
