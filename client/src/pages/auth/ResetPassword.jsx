@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 import { Lock, Loader2, ArrowLeft, ShieldCheck } from "lucide-react";
 
 const ResetPassword = () => {
