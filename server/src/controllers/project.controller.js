@@ -167,28 +167,41 @@ export const addMember = asyncHandler(async (req, res) => {
 
     const memberId = member._id;
 
-    const project = await Project.findOneAndUpdate(
-        {
-            _id: projectId,
-            members: {
-                $elemMatch: {
-                    user: req.user._id,
-                    role: UserRolesEnum.ADMIN,
-                },
-            },
+    const adminOfProject = {
+        _id: projectId,
+        members: {
+            $elemMatch: { user: req.user._id, role: UserRolesEnum.ADMIN },
         },
+    };
+
+    // The "not already a member" check is part of the update itself, so two
+    // requests at the same moment cannot both add the user. ($addToSet did
+    // not prevent duplicates: each entry gets its own addedAt, so no two
+    // entries are ever equal.)
+    const project = await Project.findOneAndUpdate(
+        { ...adminOfProject, "members.user": { $ne: memberId } },
         {
-            $addToSet: {
-                members: {
-                    user: memberId,
-                    role: UserRolesEnum.MEMBER,
-                },
+            $push: {
+                members: { user: memberId, role: UserRolesEnum.MEMBER },
             },
         },
         { new: true },
     );
 
     if (!project) {
+        // Nothing was updated: either the user is already a member, or the
+        // project does not exist / the requester is not its admin
+        if (await Project.exists(adminOfProject)) {
+            return res
+                .status(409)
+                .json(
+                    new ApiResponse(
+                        409,
+                        null,
+                        "User is already a member of this project",
+                    ),
+                );
+        }
         return res
             .status(404)
             .json(new ApiResponse(404, null, "Project not found"));

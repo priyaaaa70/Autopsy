@@ -183,3 +183,56 @@ describe("delete project", () => {
         assert.equal(await Task.countDocuments({ project: other._id }), 1);
     });
 });
+
+describe("adding a member twice", () => {
+    it("returns 409 and does not duplicate the member", async () => {
+        const { Project } = await models();
+        const project = await createProject(alice.user, { members: [bob.user] });
+
+        const res = await api
+            .post(`/api/projects/${project._id}/add-member`)
+            .set(auth(alice.token))
+            .send({ memberEmail: "bob@test.local" });
+
+        assert.equal(res.status, 409);
+        assert.equal(res.body.message, "User is already a member of this project");
+        const saved = await Project.findById(project._id);
+        assert.equal(saved.members.length, 2);
+    });
+
+    it("parallel requests add the member only once", async () => {
+        const { Project } = await models();
+        const project = await createProject(alice.user);
+        const add = () =>
+            api
+                .post(`/api/projects/${project._id}/add-member`)
+                .set(auth(alice.token))
+                .send({ memberEmail: "bob@test.local" });
+
+        const statuses = (await Promise.all([add(), add(), add()])).map(
+            (r) => r.status,
+        );
+
+        assert.deepEqual(statuses.sort(), [200, 409, 409]);
+        const saved = await Project.findById(project._id);
+        assert.equal(saved.members.length, 2);
+    });
+
+    it("an admin adding themselves gets 409", async () => {
+        const project = await createProject(alice.user);
+        const res = await api
+            .post(`/api/projects/${project._id}/add-member`)
+            .set(auth(alice.token))
+            .send({ memberEmail: "alice@test.local" });
+        assert.equal(res.status, 409);
+    });
+
+    it("a non-admin still gets 404, not 409", async () => {
+        const project = await createProject(alice.user, { members: [bob.user] });
+        const res = await api
+            .post(`/api/projects/${project._id}/add-member`)
+            .set(auth(bob.token))
+            .send({ memberEmail: "alice@test.local" });
+        assert.equal(res.status, 404);
+    });
+});
