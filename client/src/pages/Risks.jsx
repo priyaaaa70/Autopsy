@@ -44,8 +44,10 @@ const Risks = () => {
             setProjectHealth(healthRes.data.data);
             setTopRiskTasks(topTasksRes.data.data.topTasks || []);
             setRiskTimeline(timelineRes.data.data.timeline || []);
-        } catch {
-            // Error fetching risk data
+        } catch (error) {
+            toast.error(
+                error.response?.data?.message || "Failed to load risk data",
+            );
         } finally {
             setLoadingRisks(false);
         }
@@ -69,8 +71,10 @@ const Risks = () => {
             if (projectList.length > 0) {
                 setSelectedProject(projectList[0]._id);
             }
-        } catch {
-            // Error fetching projects
+        } catch (error) {
+            toast.error(
+                error.response?.data?.message || "Failed to load projects",
+            );
         } finally {
             setLoading(false);
         }
@@ -81,8 +85,10 @@ const Risks = () => {
             await risksAPI.resolveRisk(riskId);
             toast.success("Risk marked as resolved");
             fetchRiskData();
-        } catch {
-            toast.error("Failed to resolve risk");
+        } catch (error) {
+            toast.error(
+                error.response?.data?.message || "Failed to resolve risk",
+            );
         }
     };
 
