@@ -1,4 +1,10 @@
 import mongoose from "mongoose";
+import {
+    AvailableTaskPriority,
+    AvailableTaskStatus,
+    TaskPriorityEnum,
+    TaskStatusEnum,
+} from "../utils/constants.js";
 
 const TaskSchema = new mongoose.Schema({
     project: {
@@ -27,13 +33,13 @@ const TaskSchema = new mongoose.Schema({
     ],
     status: {
         type: String,
-        enum: ["Todo", "In Progress", "Done"],
-        default: "Todo",
+        enum: AvailableTaskStatus,
+        default: TaskStatusEnum.TODO,
     },
     priority: {
         type: String,
-        enum: ["Low", "Medium", "High", "Critical"],
-        default: "Medium",
+        enum: AvailableTaskPriority,
+        default: TaskPriorityEnum.MEDIUM,
     },
     dueDate: {
         type: Date,

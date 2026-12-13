@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { AvailableRiskType } from "../utils/constants.js";
 
 const RiskSignalSchema = new mongoose.Schema({
     project: {
@@ -12,7 +13,7 @@ const RiskSignalSchema = new mongoose.Schema({
     },
     type: {
         type: String,
-        enum: ["STAGNATION", "FAKE_PROGRESS", "STATUS_FLAPPING"],
+        enum: AvailableRiskType,
         required: true,
     },
     severity: {

@@ -1,4 +1,10 @@
 import mongoose from "mongoose";
+import {
+    AvailableProjectStatus,
+    AvailableUserRole,
+    ProjectStatusEnum,
+    UserRolesEnum,
+} from "../utils/constants.js";
 
 const ProjectSchema = new mongoose.Schema(
     {
@@ -22,8 +28,8 @@ const ProjectSchema = new mongoose.Schema(
                 },
                 role: {
                     type: String,
-                    enum: ["admin", "project_admin", "member"],
-                    default: "member",
+                    enum: AvailableUserRole,
+                    default: UserRolesEnum.MEMBER,
                 },
                 addedAt: {
                     type: Date,
@@ -34,8 +40,8 @@ const ProjectSchema = new mongoose.Schema(
         ],
         status: {
             type: String,
-            enum: ["pending", "active", "completed", "archived"],
-            default: "pending",
+            enum: AvailableProjectStatus,
+            default: ProjectStatusEnum.PENDING,
         },
         deadline: {
             type: Date,

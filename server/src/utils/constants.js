@@ -6,10 +6,39 @@ export const UserRolesEnum = {
 
 export const AvailableUserRole = Object.values(UserRolesEnum);
 
+// Single source of truth for task statuses. These values are stored in
+// MongoDB and used verbatim by the client, so change them together.
 export const TaskStatusEnum = {
-    TODO: "todo",
-    IN_PROGRESS: "in_progress",
-    DONE: "done",
+    TODO: "Todo",
+    IN_PROGRESS: "In Progress",
+    DONE: "Done",
 };
 
 export const AvailableTaskStatus = Object.values(TaskStatusEnum);
+
+export const TaskPriorityEnum = {
+    LOW: "Low",
+    MEDIUM: "Medium",
+    HIGH: "High",
+    CRITICAL: "Critical",
+};
+
+export const AvailableTaskPriority = Object.values(TaskPriorityEnum);
+
+export const ProjectStatusEnum = {
+    PENDING: "pending",
+    ACTIVE: "active",
+    COMPLETED: "completed",
+    ARCHIVED: "archived",
+};
+
+export const AvailableProjectStatus = Object.values(ProjectStatusEnum);
+
+export const RiskTypeEnum = {
+    STAGNATION: "STAGNATION",
+    FAKE_PROGRESS: "FAKE_PROGRESS",
+    STATUS_FLAPPING: "STATUS_FLAPPING",
+    OVERDUE: "OVERDUE",
+};
+
+export const AvailableRiskType = Object.values(RiskTypeEnum);
