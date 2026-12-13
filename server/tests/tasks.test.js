@@ -195,3 +195,75 @@ describe("delete task", () => {
         assert.equal(await RiskSignal.countDocuments({ task: task._id }), 0);
     });
 });
+
+describe("update task fields", () => {
+    const update = (task, body) =>
+        api
+            .put(`/api/tasks/${project._id}/${task._id}/update-task`)
+            .set(auth(alice.token))
+            .send(body);
+
+    it("can clear the description and the due date", async () => {
+        const task = await createTask(project, alice.user, {
+            description: "old text",
+            dueDate: new Date("2027-01-01"),
+        });
+
+        // What the edit form sends after both fields are emptied
+        const res = await update(task, {
+            title: "Test task",
+            description: "",
+            priority: "Medium",
+            dueDate: "",
+            assignees: [],
+        });
+
+        assert.equal(res.status, 200);
+        assert.equal(res.body.data.description, "");
+        assert.equal(res.body.data.dueDate, null);
+    });
+
+    it("keeps fields that are not sent", async () => {
+        const task = await createTask(project, alice.user, {
+            description: "keep me",
+            priority: "High",
+            assignees: [bob.user._id],
+        });
+
+        const res = await update(task, { title: "Renamed" });
+
+        assert.equal(res.status, 200);
+        assert.equal(res.body.data.title, "Renamed");
+        assert.equal(res.body.data.description, "keep me");
+        assert.equal(res.body.data.priority, "High");
+        assert.equal(res.body.data.assignees.length, 1);
+    });
+
+    it("can remove all assignees", async () => {
+        const task = await createTask(project, alice.user, {
+            assignees: [bob.user._id],
+        });
+        const res = await update(task, { assignees: [] });
+        assert.equal(res.status, 200);
+        assert.deepEqual(res.body.data.assignees, []);
+    });
+
+    it("removing the due date resolves an open OVERDUE risk", async () => {
+        const { RiskSignal } = await models();
+        const task = await createTask(project, alice.user, {
+            dueDate: daysAgo(3),
+        });
+        await setStatus(alice, task, "In Progress"); // creates the OVERDUE risk
+
+        await update(task, { dueDate: "" });
+
+        const risk = await RiskSignal.findOne({ task: task._id, type: "OVERDUE" });
+        assert.equal(risk.status, "resolved");
+    });
+
+    it("still rejects an empty title", async () => {
+        const task = await createTask(project, alice.user);
+        const res = await update(task, { title: "" });
+        assert.equal(res.status, 422);
+    });
+});

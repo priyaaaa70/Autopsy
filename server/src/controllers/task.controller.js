@@ -197,11 +197,15 @@ export const updateTask = asyncHandler(async (req, res) => {
             .json(new ApiResponse(404, null, "Task not found in project"));
     }
 
-    task.title = title || task.title;
-    task.description = description || task.description;
-    task.assignees = assignees || task.assignees;
-    task.priority = priority || task.priority;
-    task.dueDate = dueDate || task.dueDate;
+    // Apply only the fields that were sent, so a field can be cleared:
+    // `||` treated "" and null as "not sent" and kept the old value.
+    // (The validator already rejects an empty title.)
+    if (title !== undefined) task.title = title;
+    if (description !== undefined) task.description = description;
+    if (assignees !== undefined) task.assignees = assignees;
+    if (priority !== undefined) task.priority = priority;
+    // The form sends dueDate: "" when the date is removed
+    if (dueDate !== undefined) task.dueDate = dueDate || null;
     task.updatedAt = new Date();
     task.lastActivityAt = new Date();
 
