@@ -50,7 +50,11 @@ const refreshAccessToken = () => {
 };
 
 // A 401 from these means wrong credentials, not an expired session
-const NO_REFRESH_PATHS = ["/auth/login", "/auth/register", "/auth/refresh-token"];
+const NO_REFRESH_PATHS = [
+    "/auth/login",
+    "/auth/register",
+    "/auth/refresh-token",
+];
 
 api.interceptors.response.use(
     (response) => response,

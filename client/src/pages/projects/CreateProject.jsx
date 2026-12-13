@@ -54,18 +54,18 @@ const CreateProject = () => {
         <div className="max-w-2xl mx-auto">
             <button
                 onClick={() => navigate(-1)}
-                className="flex items-center gap-2 text-slate-400 hover:text-white mb-6 transition-colors"
+                className="flex items-center gap-2 text-muted hover:text-ink mb-6 transition-colors"
             >
                 <ArrowLeft className="w-5 h-5" />
                 Back
             </button>
 
-            <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl border border-slate-700/50 p-6">
+            <div className="bg-surface rounded-2xl border border-line p-6">
                 <div className="flex items-center gap-3 mb-6">
-                    <div className="w-10 h-10 bg-blue-500/20 rounded-xl flex items-center justify-center">
-                        <FolderPlus className="w-5 h-5 text-blue-400" />
+                    <div className="w-10 h-10 bg-accent-soft rounded-xl flex items-center justify-center">
+                        <FolderPlus className="w-5 h-5 text-accent-ink" />
                     </div>
-                    <h1 className="text-2xl font-bold text-white">
+                    <h1 className="text-2xl font-bold text-ink">
                         Create New Project
                     </h1>
                 </div>
@@ -74,9 +74,9 @@ const CreateProject = () => {
                     <div>
                         <label
                             htmlFor="name"
-                            className="block text-sm font-medium text-slate-300 mb-2"
+                            className="block text-sm font-medium text-ink-soft mb-2"
                         >
-                            Project Name <span className="text-red-400">*</span>
+                            Project Name <span className="text-red-700">*</span>
                         </label>
                         <input
                             id="name"
@@ -84,7 +84,7 @@ const CreateProject = () => {
                             type="text"
                             value={formData.name}
                             onChange={handleChange}
-                            className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all input-glow"
+                            className="w-full px-4 py-3 bg-subtle border border-line rounded-xl text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-400 transition-all input-glow"
                             placeholder="Enter project name"
                         />
                     </div>
@@ -92,7 +92,7 @@ const CreateProject = () => {
                     <div>
                         <label
                             htmlFor="description"
-                            className="block text-sm font-medium text-slate-300 mb-2"
+                            className="block text-sm font-medium text-ink-soft mb-2"
                         >
                             Description
                         </label>
@@ -102,7 +102,7 @@ const CreateProject = () => {
                             rows={4}
                             value={formData.description}
                             onChange={handleChange}
-                            className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all resize-none input-glow"
+                            className="w-full px-4 py-3 bg-subtle border border-line rounded-xl text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-400 transition-all resize-none input-glow"
                             placeholder="Describe your project..."
                         />
                     </div>
@@ -110,19 +110,19 @@ const CreateProject = () => {
                     <div>
                         <label
                             htmlFor="deadline"
-                            className="block text-sm font-medium text-slate-300 mb-2"
+                            className="block text-sm font-medium text-ink-soft mb-2"
                         >
-                            Deadline <span className="text-red-400">*</span>
+                            Deadline <span className="text-red-700">*</span>
                         </label>
                         <div className="relative">
-                            <Calendar className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+                            <Calendar className="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted w-5 h-5" />
                             <input
                                 id="deadline"
                                 name="deadline"
                                 type="date"
                                 value={formData.deadline}
                                 onChange={handleChange}
-                                className="w-full pl-12 pr-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all input-glow"
+                                className="w-full pl-12 pr-4 py-3 bg-subtle border border-line rounded-xl text-ink focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-400 transition-all input-glow"
                             />
                         </div>
                     </div>
@@ -131,14 +131,14 @@ const CreateProject = () => {
                         <button
                             type="button"
                             onClick={() => navigate(-1)}
-                            className="flex-1 px-4 py-3 bg-slate-700/50 hover:bg-slate-600/50 text-white rounded-xl transition-all border border-slate-600/50"
+                            className="flex-1 px-4 py-3 bg-subtle hover:bg-line text-ink rounded-xl transition-all border border-line"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={loading}
-                            className="flex-1 flex items-center justify-center px-4 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 disabled:from-blue-600/50 disabled:to-blue-700/50 text-white rounded-xl transition-all shadow-lg shadow-blue-500/20"
+                            className="flex-1 flex items-center justify-center px-4 py-3 bg-accent hover:bg-accent-hover disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl transition-all"
                         >
                             {loading ? (
                                 <>

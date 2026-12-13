@@ -8,8 +8,8 @@ const ProtectedRoute = ({ children }) => {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-900">
-                <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
+            <div className="min-h-screen flex items-center justify-center bg-canvas">
+                <Loader2 className="w-8 h-8 text-accent-ink animate-spin" />
             </div>
         );
     }

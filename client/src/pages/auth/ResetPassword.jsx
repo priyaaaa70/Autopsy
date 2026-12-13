@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
-import { Lock, Loader2, ArrowLeft, ShieldCheck } from "lucide-react";
+import { Lock, Loader2, ArrowLeft } from "lucide-react";
 
 const ResetPassword = () => {
     const { resetToken } = useParams();
@@ -45,39 +45,36 @@ const ResetPassword = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-900 px-4 relative overflow-hidden">
+        <div className="min-h-screen flex items-center justify-center bg-canvas px-4 relative overflow-hidden">
             {/* Background Pattern */}
-            <div className="absolute inset-0 bg-pattern opacity-5"></div>
-            <div className="absolute top-1/4 -left-32 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl"></div>
-            <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl"></div>
 
             <div className="max-w-md w-full space-y-8 relative z-10">
                 <div className="text-center">
-                    <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg shadow-blue-500/20">
-                        <ShieldCheck className="w-8 h-8 text-white" />
-                    </div>
-                    <h1 className="text-3xl font-bold text-white mb-2">
+                    <img
+                        src="/autopsy-mark.svg"
+                        alt="Autopsy"
+                        className="w-12 h-12 mx-auto mb-6"
+                    />
+                    <h1 className="text-3xl font-bold text-ink mb-2">
                         Reset Password
                     </h1>
-                    <p className="text-slate-400">
-                        Enter your new password below
-                    </p>
+                    <p className="text-muted">Enter your new password below</p>
                 </div>
 
                 <form
                     onSubmit={handleSubmit}
-                    className="space-y-6 bg-slate-800/50 backdrop-blur-xl p-8 rounded-2xl border border-slate-700/50 shadow-2xl"
+                    className="space-y-6 bg-surface p-8 rounded-2xl border border-line shadow-2xl"
                 >
                     <div className="space-y-5">
                         <div>
                             <label
                                 htmlFor="password"
-                                className="block text-sm font-medium text-slate-300 mb-2"
+                                className="block text-sm font-medium text-ink-soft mb-2"
                             >
                                 New Password
                             </label>
                             <div className="relative">
-                                <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+                                <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted w-5 h-5" />
                                 <input
                                     id="password"
                                     name="password"
@@ -85,7 +82,7 @@ const ResetPassword = () => {
                                     required
                                     value={formData.password}
                                     onChange={handleChange}
-                                    className="w-full pl-12 pr-4 py-3.5 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all input-glow"
+                                    className="w-full pl-12 pr-4 py-3.5 bg-subtle border border-line rounded-xl text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-400 transition-all input-glow"
                                     placeholder="Enter new password"
                                 />
                             </div>
@@ -94,12 +91,12 @@ const ResetPassword = () => {
                         <div>
                             <label
                                 htmlFor="confirmPassword"
-                                className="block text-sm font-medium text-slate-300 mb-2"
+                                className="block text-sm font-medium text-ink-soft mb-2"
                             >
                                 Confirm New Password
                             </label>
                             <div className="relative">
-                                <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+                                <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted w-5 h-5" />
                                 <input
                                     id="confirmPassword"
                                     name="confirmPassword"
@@ -107,15 +104,15 @@ const ResetPassword = () => {
                                     required
                                     value={formData.confirmPassword}
                                     onChange={handleChange}
-                                    className="w-full pl-12 pr-4 py-3.5 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all input-glow"
+                                    className="w-full pl-12 pr-4 py-3.5 bg-subtle border border-line rounded-xl text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-400 transition-all input-glow"
                                     placeholder="Confirm new password"
                                 />
                             </div>
                         </div>
 
                         {error && (
-                            <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl">
-                                <p className="text-sm text-red-400">{error}</p>
+                            <div className="p-3 bg-red-50 border border-red-200 rounded-xl">
+                                <p className="text-sm text-red-700">{error}</p>
                             </div>
                         )}
                     </div>
@@ -123,7 +120,7 @@ const ResetPassword = () => {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full flex items-center justify-center py-3.5 px-4 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 disabled:from-blue-600/50 disabled:to-blue-700/50 text-white font-medium rounded-xl transition-all shadow-lg shadow-blue-500/20 btn-glow"
+                        className="w-full flex items-center justify-center py-3.5 px-4 bg-accent hover:bg-accent-hover disabled:opacity-60 disabled:cursor-not-allowed text-white font-medium rounded-xl transition-all"
                     >
                         {loading ? (
                             <>
@@ -137,7 +134,7 @@ const ResetPassword = () => {
 
                     <Link
                         to="/login"
-                        className="flex items-center justify-center text-slate-400 hover:text-slate-300 transition-colors"
+                        className="flex items-center justify-center text-muted hover:text-ink-soft transition-colors"
                     >
                         <ArrowLeft className="w-4 h-4 mr-2" />
                         Back to Sign In

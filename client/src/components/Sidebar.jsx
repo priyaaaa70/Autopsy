@@ -2,16 +2,24 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import {
-    LayoutDashboard,
-    FolderKanban,
-    AlertTriangle,
+    Home,
+    FolderOpen,
+    TriangleAlert,
     Settings,
     LogOut,
     ChevronLeft,
     ChevronRight,
     Menu,
     X,
+    Zap,
 } from "lucide-react";
+
+const menuItems = [
+    { path: "/dashboard", icon: Home, label: "Dashboard" },
+    { path: "/projects", icon: FolderOpen, label: "Projects" },
+    { path: "/risks", icon: TriangleAlert, label: "Risks" },
+    { path: "/settings", icon: Settings, label: "Settings" },
+];
 
 const Sidebar = () => {
     const [collapsed, setCollapsed] = useState(false);
@@ -25,110 +33,127 @@ const Sidebar = () => {
         navigate("/login");
     };
 
-    const menuItems = [
-        { path: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-        { path: "/projects", icon: FolderKanban, label: "Projects" },
-        { path: "/risks", icon: AlertTriangle, label: "Risk Monitor" },
-        { path: "/settings", icon: Settings, label: "Settings" },
-    ];
-
-    const isActive = (path) => {
-        if (path === "/dashboard") {
-            return location.pathname === "/dashboard";
-        }
-        return location.pathname.startsWith(path);
-    };
+    const isActive = (path) =>
+        path === "/dashboard"
+            ? location.pathname === "/dashboard"
+            : location.pathname.startsWith(path);
 
     const closeMobile = () => setMobileOpen(false);
+    const displayName = user?.fullName || user?.username || "You";
 
     const sidebarContent = (
-        <div className="flex flex-col h-full">
-            {/* Logo */}
-            <div className="p-5 border-b border-slate-700/50">
-                <Link to="/dashboard" className="flex items-center gap-3">
-                    <img
-                        src="/skull.svg"
-                        alt="Autopsy"
-                        className="w-11 h-11 drop-shadow-lg"
-                    />
-                    {!collapsed && (
-                        <span className="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                            Autopsy
-                        </span>
-                    )}
-                </Link>
-            </div>
+        <div className="flex flex-col h-full px-4 py-6">
+            {/* Mark */}
+            <Link
+                to="/dashboard"
+                onClick={closeMobile}
+                className={`flex items-center gap-3 px-2 mb-10 ${collapsed ? "justify-center" : ""}`}
+            >
+                <img
+                    src="/autopsy-mark.svg"
+                    alt="Autopsy"
+                    className="w-10 h-10 shrink-0"
+                />
+                {!collapsed && (
+                    <span className="text-[1.7rem] font-extrabold text-ink tracking-tight">
+                        Autopsy
+                    </span>
+                )}
+            </Link>
 
             {/* Navigation */}
-            <nav className="flex-1 p-4 space-y-2">
-                {menuItems.map((item) => (
-                    <Link
-                        key={item.path}
-                        to={item.path}
-                        onClick={closeMobile}
-                        className={`flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-200 ${
-                            isActive(item.path)
-                                ? "bg-gradient-to-r from-blue-600/90 to-blue-700/90 text-white shadow-lg shadow-blue-500/20"
-                                : "text-slate-400 hover:bg-slate-700/50 hover:text-white"
-                        }`}
-                    >
-                        <item.icon
-                            className={`w-5 h-5 flex-shrink-0 transition-transform ${
-                                isActive(item.path) ? "scale-110" : ""
+            <nav aria-label="Main" className="space-y-1.5">
+                {menuItems.map((item) => {
+                    const active = isActive(item.path);
+                    return (
+                        <Link
+                            key={item.path}
+                            to={item.path}
+                            onClick={closeMobile}
+                            aria-label={collapsed ? item.label : undefined}
+                            title={collapsed ? item.label : undefined}
+                            aria-current={active ? "page" : undefined}
+                            className={`flex items-center gap-3.5 px-4 py-3 rounded-2xl text-[1.05rem] transition-colors ${
+                                collapsed ? "justify-center" : ""
+                            } ${
+                                active
+                                    ? "bg-violet-200/70 text-ink font-bold"
+                                    : "text-ink-soft font-medium hover:bg-accent-soft hover:text-ink"
                             }`}
-                        />
-                        {!collapsed && (
-                            <span className="font-medium">{item.label}</span>
-                        )}
-                    </Link>
-                ))}
+                        >
+                            <item.icon
+                                className="w-5 h-5 shrink-0"
+                                strokeWidth={active ? 2.2 : 1.8}
+                                aria-hidden="true"
+                            />
+                            {!collapsed && <span>{item.label}</span>}
+                        </Link>
+                    );
+                })}
             </nav>
 
-            {/* User section */}
-            <div className="p-4 border-t border-slate-700/50">
-                <div
-                    className={`flex items-center ${
-                        collapsed ? "justify-center" : "gap-3"
-                    } mb-4 p-3 rounded-xl bg-slate-700/30`}
-                >
-                    <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0 ring-2 ring-slate-600">
-                        <span className="text-white font-semibold">
-                            {user?.username?.[0]?.toUpperCase() || "U"}
-                        </span>
-                    </div>
-                    {!collapsed && (
-                        <div className="flex-1 min-w-0">
-                            <p className="text-white font-medium truncate">
-                                {user?.username}
-                            </p>
-                            <p className="text-slate-400 text-sm truncate">
-                                {user?.email}
-                            </p>
-                        </div>
-                    )}
-                </div>
-                <button
-                    onClick={handleLogout}
-                    className={`flex items-center gap-3 px-4 py-3 w-full text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-all ${
-                        collapsed ? "justify-center" : ""
-                    }`}
-                >
-                    <LogOut className="w-5 h-5" />
-                    {!collapsed && <span className="font-medium">Logout</span>}
-                </button>
-            </div>
-
-            {/* Collapse button*/}
-            <button
-                onClick={() => setCollapsed(!collapsed)}
-                className="hidden lg:flex absolute -right-3 top-20 w-6 h-6 bg-slate-700 border border-slate-600 rounded-full items-center justify-center text-slate-400 hover:text-white hover:bg-slate-600 transition-all shadow-lg"
-            >
-                {collapsed ? (
-                    <ChevronRight className="w-4 h-4" />
-                ) : (
-                    <ChevronLeft className="w-4 h-4" />
+            <div className="mt-auto space-y-4">
+                {/* What the product does, and where to see it */}
+                {!collapsed && (
+                    <Link
+                        to="/risks"
+                        onClick={closeMobile}
+                        className="relative block overflow-hidden rounded-3xl p-5 bg-gradient-to-br from-violet-100 via-violet-50 to-fuchsia-100 border border-violet-100 hover:border-violet-200 transition-colors"
+                    >
+                        <span
+                            aria-hidden="true"
+                            className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-gradient-to-br from-amber-200 to-orange-300 opacity-80"
+                        />
+                        <span
+                            aria-hidden="true"
+                            className="absolute -bottom-10 -right-4 w-24 h-24 rounded-full bg-gradient-to-br from-fuchsia-200 to-violet-300 opacity-70"
+                        />
+                        <Zap
+                            className="relative w-7 h-7 text-accent mb-3"
+                            strokeWidth={1.8}
+                            aria-hidden="true"
+                        />
+                        <p className="relative text-[1.35rem] leading-tight font-extrabold text-ink">
+                            Risk Monitoring
+                        </p>
+                        <p className="relative mt-2 text-sm leading-snug text-accent-ink">
+                            Automatically flags stagnation, overdue tasks and
+                            status flapping, then explains them with AI.
+                        </p>
+                    </Link>
                 )}
-            </button>
+
+                {/* Account */}
+                <div
+                    className={`flex items-center gap-3 px-2 ${collapsed ? "flex-col" : ""}`}
+                >
+                    <span
+                        aria-hidden="true"
+                        className="w-9 h-9 shrink-0 rounded-full bg-violet-200 text-accent-ink font-bold flex items-center justify-center"
+                    >
+                        {displayName[0]?.toUpperCase()}
+                    </span>
+                    {!collapsed && (
+                        <span className="flex-1 min-w-0">
+                            <span className="block text-sm font-semibold text-ink truncate">
+                                {displayName}
+                            </span>
+                            <span className="block text-xs text-muted truncate">
+                                {user?.email}
+                            </span>
+                        </span>
+                    )}
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        aria-label="Log out"
+                        title="Log out"
+                        className="p-2.5 rounded-xl text-muted hover:text-ink hover:bg-accent-soft transition-colors"
+                    >
+                        <LogOut className="w-5 h-5" aria-hidden="true" />
+                    </button>
+                </div>
+            </div>
         </div>
     );
 
@@ -136,43 +161,62 @@ const Sidebar = () => {
         <>
             {/* Mobile menu button */}
             <button
+                type="button"
                 onClick={() => setMobileOpen(true)}
-                className="lg:hidden fixed top-4 left-4 z-40 p-2.5 bg-slate-800/90 backdrop-blur-sm rounded-xl text-slate-400 hover:text-white border border-slate-700/50 shadow-lg"
+                aria-label="Open menu"
+                aria-expanded={mobileOpen}
+                className="lg:hidden fixed top-4 left-4 z-40 p-2.5 bg-surface rounded-xl text-ink-soft hover:text-ink border border-line shadow-card"
             >
-                <Menu className="w-6 h-6" />
+                <Menu className="w-6 h-6" aria-hidden="true" />
             </button>
 
-            {/* Mobile sidebar overlay */}
+            {/* Mobile drawer */}
             {mobileOpen && (
                 <div
-                    className="lg:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-40"
+                    className="lg:hidden fixed inset-0 bg-ink/30 z-40"
                     onClick={closeMobile}
+                    aria-hidden="true"
                 />
             )}
-
-            {/* Mobile sidebar */}
             <div
-                className={`lg:hidden fixed inset-y-0 left-0 w-72 bg-slate-800/95 backdrop-blur-xl z-50 transform transition-transform border-r border-slate-700/50 ${
+                className={`lg:hidden fixed inset-y-0 left-0 w-72 bg-canvas z-50 transform transition-transform border-r border-line ${
                     mobileOpen ? "translate-x-0" : "-translate-x-full"
                 }`}
             >
                 <button
+                    type="button"
                     onClick={closeMobile}
-                    className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-lg transition-colors"
+                    aria-label="Close menu"
+                    className="absolute top-5 right-4 p-2 text-muted hover:text-ink hover:bg-accent-soft rounded-lg transition-colors"
                 >
-                    <X className="w-6 h-6" />
+                    <X className="w-6 h-6" aria-hidden="true" />
                 </button>
                 {sidebarContent}
             </div>
 
-            {/* Desktop sidebar */}
-            <div
-                className={`hidden lg:block relative bg-slate-800/80 backdrop-blur-xl border-r border-slate-700/50 transition-all duration-300  ${
-                    collapsed ? "w-20" : "w-72"
+            {/* Desktop rail */}
+            <aside
+                className={`hidden lg:block relative shrink-0 transition-[width] duration-300 ${
+                    collapsed ? "w-24" : "w-64"
                 }`}
             >
                 {sidebarContent}
-            </div>
+                <button
+                    type="button"
+                    onClick={() => setCollapsed(!collapsed)}
+                    aria-label={
+                        collapsed ? "Expand sidebar" : "Collapse sidebar"
+                    }
+                    aria-expanded={!collapsed}
+                    className="absolute -right-3 top-9 w-7 h-7 bg-surface border border-line rounded-full flex items-center justify-center text-muted hover:text-ink shadow-card"
+                >
+                    {collapsed ? (
+                        <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                        <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                    )}
+                </button>
+            </aside>
         </>
     );
 };

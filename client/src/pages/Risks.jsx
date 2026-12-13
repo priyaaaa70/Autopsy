@@ -99,15 +99,15 @@ const Risks = () => {
     const getRiskTypeColor = (type) => {
         switch (type) {
             case "STAGNATION":
-                return "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
+                return "bg-yellow-50 text-yellow-700 border-yellow-200";
             case "FAKE_PROGRESS":
-                return "bg-red-500/20 text-red-400 border-red-500/30";
+                return "bg-red-50 text-red-700 border-red-200";
             case "STATUS_FLAPPING":
-                return "bg-orange-500/20 text-orange-400 border-orange-500/30";
+                return "bg-orange-50 text-orange-700 border-orange-200";
             case "OVERDUE":
-                return "bg-purple-500/20 text-purple-400 border-purple-500/30";
+                return "bg-purple-50 text-purple-700 border-purple-200";
             default:
-                return "bg-gray-500/20 text-gray-400 border-gray-500/30";
+                return "bg-subtle text-muted border-line-strong";
         }
     };
 
@@ -127,16 +127,16 @@ const Risks = () => {
     };
 
     const getSeverityColor = (severity) => {
-        if (severity >= 4) return "text-red-400";
-        if (severity >= 3) return "text-orange-400";
-        if (severity >= 2) return "text-yellow-400";
-        return "text-green-400";
+        if (severity >= 4) return "text-red-700";
+        if (severity >= 3) return "text-orange-700";
+        if (severity >= 2) return "text-yellow-700";
+        return "text-green-700";
     };
 
     const getRiskScoreColor = (score) => {
-        if (score > 80) return "text-red-400";
-        if (score > 50) return "text-yellow-400";
-        return "text-green-400";
+        if (score > 80) return "text-red-700";
+        if (score > 50) return "text-yellow-700";
+        return "text-green-700";
     };
 
     const getRiskScoreBgColor = (score) => {
@@ -151,7 +151,7 @@ const Risks = () => {
     if (loading) {
         return (
             <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
+                <Loader2 className="w-8 h-8 text-accent-ink animate-spin" />
             </div>
         );
     }
@@ -159,17 +159,17 @@ const Risks = () => {
     if (loadError) {
         return (
             <div className="text-center py-16">
-                <AlertTriangle className="w-12 h-12 text-red-400 mx-auto mb-4" />
-                <h2 className="text-xl font-semibold text-white mb-2">
+                <AlertTriangle className="w-12 h-12 text-red-700 mx-auto mb-4" />
+                <h2 className="text-xl font-semibold text-ink mb-2">
                     Could not load projects
                 </h2>
-                <p className="text-slate-400 mb-4">{loadError}</p>
+                <p className="text-muted mb-4">{loadError}</p>
                 <button
                     onClick={() => {
                         setLoading(true);
                         fetchProjects();
                     }}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-700/50 hover:bg-slate-600/50 text-white rounded-xl transition-all border border-slate-600/50"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-subtle hover:bg-line text-ink rounded-xl transition-all border border-line"
                 >
                     <RefreshCw className="w-4 h-4" />
                     Try again
@@ -181,16 +181,16 @@ const Risks = () => {
     if (projects.length === 0) {
         return (
             <div className="text-center py-16">
-                <AlertTriangle className="w-12 h-12 text-slate-600 mx-auto mb-4" />
-                <h2 className="text-xl font-semibold text-white mb-2">
+                <AlertTriangle className="w-12 h-12 text-muted mx-auto mb-4" />
+                <h2 className="text-xl font-semibold text-ink mb-2">
                     No Projects
                 </h2>
-                <p className="text-slate-400 mb-4">
+                <p className="text-muted mb-4">
                     Create a project first to monitor risks
                 </p>
                 <Link
                     to="/projects/new"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white rounded-xl transition-all shadow-lg shadow-blue-500/20"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-accent hover:bg-accent-hover disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl transition-all"
                 >
                     Create Project
                 </Link>
@@ -203,20 +203,21 @@ const Risks = () => {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-white">
+                    <h1 className="text-3xl font-bold text-ink">
                         Risk Monitor
                     </h1>
-                    <p className="text-slate-400 mt-1">
+                    <p className="text-muted mt-1">
                         Track and manage project risks
                     </p>
                 </div>
                 <div className="flex items-center gap-4">
                     <div className="flex items-center gap-2">
-                        <Filter className="text-slate-400 w-5 h-5" />
+                        <Filter className="text-muted w-5 h-5" />
                         <select
+                            aria-label="Project"
                             value={selectedProject}
                             onChange={(e) => setSelectedProject(e.target.value)}
-                            className="bg-slate-800/50 border border-slate-700/50 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all"
+                            className="bg-surface border border-line rounded-xl px-4 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-violet-500/30 transition-all"
                         >
                             {projects.map((project) => (
                                 <option key={project._id} value={project._id}>
@@ -228,7 +229,7 @@ const Risks = () => {
                     <button
                         onClick={fetchRiskData}
                         disabled={loadingRisks}
-                        className="flex items-center gap-2 px-4 py-2.5 bg-slate-700/50 hover:bg-slate-600/50 text-white rounded-xl transition-all border border-slate-600/50"
+                        className="flex items-center gap-2 px-4 py-2.5 bg-subtle hover:bg-line text-ink rounded-xl transition-all border border-line"
                     >
                         {loadingRisks ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -242,48 +243,47 @@ const Risks = () => {
 
             {loadingRisks ? (
                 <div className="flex items-center justify-center h-64">
-                    <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
+                    <Loader2 className="w-8 h-8 text-accent-ink animate-spin" />
                 </div>
             ) : (
                 <>
                     {/* Stats */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                        <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50 card-hover">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+                        <div className="bg-surface rounded-2xl p-6 border border-line card-hover">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-slate-400 text-sm">
-                                        Risk Score
+                                    <p className="text-muted text-sm">
+                                        Risk score
                                     </p>
                                     <p
                                         className={`text-3xl font-bold mt-1 ${getRiskScoreColor(
-                                            projectHealth?.riskScore ||
-                                                0,
+                                            projectHealth?.riskScore || 0,
                                         )}`}
                                     >
-                                        {projectHealth?.riskScore ??
-                                            "N/A"}
-                                        %
+                                        {projectHealth?.riskScore ?? "N/A"}
+                                        <span className="text-base font-medium text-muted">
+                                            {" "}
+                                            / 100
+                                        </span>
                                     </p>
                                 </div>
                                 <div
                                     className={`w-12 h-12 rounded-xl flex items-center justify-center ${
                                         projectHealth?.riskScore > 50
-                                            ? "bg-red-500/20"
-                                            : "bg-green-500/20"
+                                            ? "bg-red-50"
+                                            : "bg-green-50"
                                     }`}
                                 >
                                     <TrendingUp
                                         className={`w-6 h-6 ${getRiskScoreColor(
-                                            projectHealth?.riskScore ||
-                                                0,
+                                            projectHealth?.riskScore || 0,
                                         )}`}
                                     />
                                 </div>
                             </div>
-                            {projectHealth?.riskScore !==
-                                undefined && (
+                            {projectHealth?.riskScore !== undefined && (
                                 <div className="mt-4">
-                                    <div className="w-full h-2 bg-slate-700/50 rounded-full overflow-hidden">
+                                    <div className="w-full h-2 bg-subtle rounded-full overflow-hidden">
                                         <div
                                             className={`h-full ${getRiskScoreBgColor(
                                                 projectHealth.riskScore,
@@ -297,50 +297,50 @@ const Risks = () => {
                             )}
                         </div>
 
-                        <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50 card-hover">
+                        <div className="bg-surface rounded-2xl p-6 border border-line card-hover">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-slate-400 text-sm">
+                                    <p className="text-muted text-sm">
                                         Open Risks
                                     </p>
-                                    <p className="text-3xl font-bold text-white mt-1">
+                                    <p className="text-3xl font-bold text-ink mt-1">
                                         {openRisks.length}
                                     </p>
                                 </div>
-                                <div className="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center">
-                                    <AlertTriangle className="w-6 h-6 text-red-400" />
+                                <div className="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center">
+                                    <AlertTriangle className="w-6 h-6 text-red-700" />
                                 </div>
                             </div>
                         </div>
 
-                        <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50 card-hover">
+                        <div className="bg-surface rounded-2xl p-6 border border-line card-hover">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-slate-400 text-sm">
+                                    <p className="text-muted text-sm">
                                         Resolved
                                     </p>
-                                    <p className="text-3xl font-bold text-white mt-1">
+                                    <p className="text-3xl font-bold text-ink mt-1">
                                         {resolvedRisks.length}
                                     </p>
                                 </div>
-                                <div className="w-12 h-12 bg-green-500/20 rounded-xl flex items-center justify-center">
-                                    <CheckCircle2 className="w-6 h-6 text-green-400" />
+                                <div className="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center">
+                                    <CheckCircle2 className="w-6 h-6 text-green-700" />
                                 </div>
                             </div>
                         </div>
 
-                        <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50 card-hover">
+                        <div className="bg-surface rounded-2xl p-6 border border-line card-hover">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-slate-400 text-sm">
+                                    <p className="text-muted text-sm">
                                         At-Risk Tasks
                                     </p>
-                                    <p className="text-3xl font-bold text-white mt-1">
+                                    <p className="text-3xl font-bold text-ink mt-1">
                                         {topRiskTasks.length}
                                     </p>
                                 </div>
-                                <div className="w-12 h-12 bg-orange-500/20 rounded-xl flex items-center justify-center">
-                                    <Clock className="w-6 h-6 text-orange-400" />
+                                <div className="w-12 h-12 bg-orange-50 rounded-xl flex items-center justify-center">
+                                    <Clock className="w-6 h-6 text-orange-700" />
                                 </div>
                             </div>
                         </div>
@@ -351,10 +351,10 @@ const Risks = () => {
                         <div
                             className={`rounded-xl p-4 border ${
                                 projectHealth.riskScore > 80
-                                    ? "bg-red-500/10 border-red-500/30"
+                                    ? "bg-red-50 border-red-200"
                                     : projectHealth.riskScore > 50
-                                      ? "bg-yellow-500/10 border-yellow-500/30"
-                                      : "bg-green-500/10 border-green-500/30"
+                                      ? "bg-yellow-50 border-yellow-200"
+                                      : "bg-green-50 border-green-200"
                             }`}
                         >
                             <div className="flex items-center gap-3">
@@ -376,12 +376,12 @@ const Risks = () => {
 
                     {/* Risk Timeline */}
                     {riskTimeline.length > 0 && (
-                        <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl border border-slate-700/50 p-5">
+                        <div className="bg-surface rounded-2xl border border-line p-5">
                             <div className="flex items-center gap-3 mb-4">
-                                <div className="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center">
-                                    <Calendar className="w-4 h-4 text-blue-400" />
+                                <div className="w-8 h-8 bg-accent-soft rounded-lg flex items-center justify-center">
+                                    <Calendar className="w-4 h-4 text-accent-ink" />
                                 </div>
-                                <h2 className="text-lg font-semibold text-white">
+                                <h2 className="text-lg font-semibold text-ink">
                                     Risk Timeline (Last 30 Days)
                                 </h2>
                             </div>
@@ -391,7 +391,7 @@ const Risks = () => {
                                     .map((event, index) => (
                                         <div
                                             key={event._id || index}
-                                            className="flex items-start gap-3 p-3 bg-slate-700/30 rounded-xl"
+                                            className="flex items-start gap-3 p-3 bg-subtle rounded-xl"
                                         >
                                             <div
                                                 className={`mt-1 w-2 h-2 rounded-full ${
@@ -413,7 +413,7 @@ const Risks = () => {
                                                             event.type,
                                                         )}
                                                     </span>
-                                                    <span className="text-slate-500 text-xs">
+                                                    <span className="text-muted text-xs">
                                                         {format(
                                                             new Date(
                                                                 event.createdAt,
@@ -422,7 +422,7 @@ const Risks = () => {
                                                         )}
                                                     </span>
                                                 </div>
-                                                <p className="text-slate-300 text-sm">
+                                                <p className="text-ink-soft text-sm">
                                                     {event.message}
                                                 </p>
                                             </div>
@@ -430,7 +430,7 @@ const Risks = () => {
                                     ))}
                             </div>
                             {riskTimeline.length > 20 && (
-                                <p className="text-slate-500 text-sm text-center mt-3">
+                                <p className="text-muted text-sm text-center mt-3">
                                     Showing 20 of {riskTimeline.length} events
                                 </p>
                             )}
@@ -439,22 +439,22 @@ const Risks = () => {
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         {/* Risk Signals */}
-                        <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl border border-slate-700/50">
-                            <div className="p-5 border-b border-slate-700/50">
-                                <h2 className="text-lg font-semibold text-white">
+                        <div className="bg-surface rounded-2xl border border-line">
+                            <div className="p-5 border-b border-line">
+                                <h2 className="text-lg font-semibold text-ink">
                                     Risk Signals
                                 </h2>
                             </div>
                             <div className="max-h-96 overflow-y-auto">
                                 {openRisks.length === 0 ? (
                                     <div className="p-8 text-center">
-                                        <CheckCircle2 className="w-10 h-10 text-green-400 mx-auto mb-3" />
-                                        <p className="text-slate-400">
+                                        <CheckCircle2 className="w-10 h-10 text-green-700 mx-auto mb-3" />
+                                        <p className="text-muted">
                                             No open risks
                                         </p>
                                     </div>
                                 ) : (
-                                    <div className="divide-y divide-slate-700/50">
+                                    <div className="divide-y divide-line">
                                         {openRisks.map((risk) => (
                                             <div key={risk._id} className="p-4">
                                                 <div className="flex items-start justify-between gap-4">
@@ -479,10 +479,10 @@ const Risks = () => {
                                                                 /5
                                                             </span>
                                                         </div>
-                                                        <p className="text-slate-300 text-sm">
+                                                        <p className="text-ink-soft text-sm">
                                                             {risk.message}
                                                         </p>
-                                                        <p className="text-slate-500 text-xs mt-2">
+                                                        <p className="text-muted text-xs mt-2">
                                                             {format(
                                                                 new Date(
                                                                     risk.createdAt,
@@ -497,7 +497,7 @@ const Risks = () => {
                                                                 risk._id,
                                                             )
                                                         }
-                                                        className="px-3 py-1.5 bg-green-600/20 hover:bg-green-600/30 text-green-400 text-xs rounded-xl transition-colors border border-green-500/30"
+                                                        className="px-3 py-2.5 sm:py-1.5 bg-green-50 hover:bg-green-100 text-green-700 text-xs rounded-xl transition-colors border border-green-200"
                                                     >
                                                         Resolve
                                                     </button>
@@ -510,22 +510,22 @@ const Risks = () => {
                         </div>
 
                         {/* Top Risk Tasks */}
-                        <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl border border-slate-700/50">
-                            <div className="p-5 border-b border-slate-700/50">
-                                <h2 className="text-lg font-semibold text-white">
+                        <div className="bg-surface rounded-2xl border border-line">
+                            <div className="p-5 border-b border-line">
+                                <h2 className="text-lg font-semibold text-ink">
                                     Top At-Risk Tasks
                                 </h2>
                             </div>
                             <div className="max-h-96 overflow-y-auto">
                                 {topRiskTasks.length === 0 ? (
                                     <div className="p-8 text-center">
-                                        <FolderKanban className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-                                        <p className="text-slate-400">
+                                        <FolderKanban className="w-10 h-10 text-muted mx-auto mb-3" />
+                                        <p className="text-muted">
                                             No at-risk tasks
                                         </p>
                                     </div>
                                 ) : (
-                                    <div className="divide-y divide-slate-700/50">
+                                    <div className="divide-y divide-line">
                                         {topRiskTasks.map(
                                             (
                                                 { task, cumulativeRisk },
@@ -539,11 +539,11 @@ const Risks = () => {
                                                         <div
                                                             className={`w-8 h-8 rounded-xl flex items-center justify-center text-sm font-bold ${
                                                                 index === 0
-                                                                    ? "bg-red-500 text-white"
+                                                                    ? "bg-red-600 text-white"
                                                                     : index ===
                                                                         1
-                                                                      ? "bg-orange-500 text-white"
-                                                                      : "bg-yellow-500 text-gray-900"
+                                                                      ? "bg-orange-400 text-ink"
+                                                                      : "bg-yellow-500 text-ink"
                                                             }`}
                                                         >
                                                             {index + 1}
@@ -551,7 +551,7 @@ const Risks = () => {
                                                         <div className="flex-1">
                                                             <Link
                                                                 to={`/projects/${selectedProject}`}
-                                                                className="text-white font-medium hover:text-blue-400 transition-colors"
+                                                                className="inline-block py-1 text-ink font-medium hover:text-accent transition-colors"
                                                             >
                                                                 {task.title}
                                                             </Link>
@@ -564,12 +564,13 @@ const Risks = () => {
                                                                         ),
                                                                     )}`}
                                                                 >
-                                                                    Risk Score:{" "}
+                                                                    Combined
+                                                                    severity:{" "}
                                                                     {
                                                                         cumulativeRisk
                                                                     }
                                                                 </span>
-                                                                <span className="text-slate-500 text-sm">
+                                                                <span className="text-muted text-sm">
                                                                     Status:{" "}
                                                                     {
                                                                         task.status
@@ -590,8 +591,8 @@ const Risks = () => {
                     {/* Type Breakdown */}
                     {projectHealth?.typeBreakdown &&
                         Object.keys(projectHealth.typeBreakdown).length > 0 && (
-                            <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl border border-slate-700/50 p-5">
-                                <h2 className="text-lg font-semibold text-white mb-4">
+                            <div className="bg-surface rounded-2xl border border-line p-5">
+                                <h2 className="text-lg font-semibold text-ink mb-4">
                                     Risk Type Breakdown
                                 </h2>
                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -600,12 +601,12 @@ const Risks = () => {
                                     ).map(([type, count]) => (
                                         <div
                                             key={type}
-                                            className="bg-slate-700/30 rounded-xl p-4 text-center card-hover"
+                                            className="bg-subtle rounded-xl p-4 text-center card-hover"
                                         >
-                                            <p className="text-2xl font-bold text-white">
+                                            <p className="text-2xl font-bold text-ink">
                                                 {count}
                                             </p>
-                                            <p className="text-slate-400 text-sm mt-1">
+                                            <p className="text-muted text-sm mt-1">
                                                 {getRiskTypeLabel(type)}
                                             </p>
                                         </div>

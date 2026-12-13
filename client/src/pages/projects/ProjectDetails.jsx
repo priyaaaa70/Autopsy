@@ -250,9 +250,9 @@ const ProjectDetails = () => {
     };
 
     const getRiskScoreColor = (score) => {
-        if (score > 80) return "text-red-400";
-        if (score > 50) return "text-yellow-400";
-        return "text-green-400";
+        if (score > 80) return "text-red-700";
+        if (score > 50) return "text-yellow-700";
+        return "text-green-700";
     };
 
     const tasksByStatus = {
@@ -264,7 +264,7 @@ const ProjectDetails = () => {
     if (loading) {
         return (
             <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
+                <Loader2 className="w-8 h-8 text-accent-ink animate-spin" />
             </div>
         );
     }
@@ -273,19 +273,21 @@ const ProjectDetails = () => {
 
     return (
         <div className="space-y-6">
-            {/* Header */}
-            <div className="flex items-center gap-4">
+            {/* Header: actions wrap below the title on narrow screens */}
+            <div className="flex flex-wrap items-center gap-4">
                 <button
+                    type="button"
                     onClick={() => navigate("/projects")}
-                    className="p-2.5 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-xl transition-all"
+                    aria-label="Back to projects"
+                    className="p-2.5 text-muted hover:text-ink hover:bg-subtle rounded-xl transition-colors"
                 >
-                    <ArrowLeft className="w-5 h-5" />
+                    <ArrowLeft className="w-5 h-5" aria-hidden="true" />
                 </button>
-                <div className="flex-1">
-                    <h1 className="text-2xl font-bold text-white">
+                <div className="flex-1 min-w-[12rem]">
+                    <h1 className="text-2xl font-bold text-ink">
                         {project.name}
                     </h1>
-                    <p className="text-slate-400">
+                    <p className="text-muted">
                         {project.description || "No description"}
                     </p>
                 </div>
@@ -302,12 +304,12 @@ const ProjectDetails = () => {
                         }
                         className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all border ${
                             project.status === "completed"
-                                ? "bg-green-500/20 text-green-400 border-green-500/30 hover:bg-green-500/30"
+                                ? "bg-green-50 text-green-700 border-green-200 hover:bg-green-100"
                                 : project.status === "active"
-                                  ? "bg-blue-500/20 text-blue-400 border-blue-500/30 hover:bg-blue-500/30"
+                                  ? "bg-accent-soft text-accent-ink border-violet-200 hover:bg-violet-200"
                                   : project.status === "archived"
-                                    ? "bg-gray-500/20 text-gray-400 border-gray-500/30 hover:bg-gray-500/30"
-                                    : "bg-yellow-500/20 text-yellow-400 border-yellow-500/30 hover:bg-yellow-500/30"
+                                    ? "bg-subtle text-muted border-line-strong hover:bg-subtle"
+                                    : "bg-yellow-50 text-yellow-700 border-yellow-200 hover:bg-yellow-100"
                         }`}
                     >
                         {project.status === "completed" ? (
@@ -324,7 +326,7 @@ const ProjectDetails = () => {
                     </button>
 
                     {showStatusMenu && (
-                        <div className="absolute right-0 top-12 z-20 bg-slate-800/95 backdrop-blur-xl border border-slate-700/50 rounded-xl shadow-lg py-1 min-w-[160px]">
+                        <div className="absolute right-0 top-12 z-20 bg-surface border border-line rounded-xl shadow-lg py-1 min-w-[160px]">
                             {["pending", "active", "completed", "archived"].map(
                                 (status) => (
                                     <button
@@ -334,23 +336,23 @@ const ProjectDetails = () => {
                                         }
                                         className={`w-full px-4 py-2.5 text-left text-sm flex items-center gap-2 transition-colors ${
                                             project.status === status
-                                                ? "bg-slate-700/50 text-white"
-                                                : "text-slate-300 hover:bg-slate-700/50"
+                                                ? "bg-subtle text-ink"
+                                                : "text-ink-soft hover:bg-subtle"
                                         }`}
                                     >
                                         {status === "completed" ? (
-                                            <CheckCircle2 className="w-4 h-4 text-green-400" />
+                                            <CheckCircle2 className="w-4 h-4 text-green-700" />
                                         ) : status === "active" ? (
-                                            <Clock className="w-4 h-4 text-blue-400" />
+                                            <Clock className="w-4 h-4 text-accent-ink" />
                                         ) : status === "archived" ? (
-                                            <AlertTriangle className="w-4 h-4 text-gray-400" />
+                                            <AlertTriangle className="w-4 h-4 text-muted" />
                                         ) : (
-                                            <Clock className="w-4 h-4 text-yellow-400" />
+                                            <Clock className="w-4 h-4 text-yellow-700" />
                                         )}
                                         {status.charAt(0).toUpperCase() +
                                             status.slice(1)}
                                         {project.status === status && (
-                                            <CheckCircle2 className="w-4 h-4 text-purple-400 ml-auto" />
+                                            <CheckCircle2 className="w-4 h-4 text-purple-700 ml-auto" />
                                         )}
                                     </button>
                                 ),
@@ -362,7 +364,7 @@ const ProjectDetails = () => {
                 {isAdmin && (
                     <Link
                         to={`/projects/${projectId}/edit`}
-                        className="flex items-center gap-2 px-4 py-2.5 bg-slate-700/50 hover:bg-slate-600/50 text-white rounded-xl transition-all border border-slate-600/50"
+                        className="flex items-center gap-2 px-4 py-2.5 bg-subtle hover:bg-line text-ink rounded-xl transition-all border border-line"
                     >
                         <Edit className="w-4 h-4" />
                         Edit
@@ -371,15 +373,15 @@ const ProjectDetails = () => {
             </div>
 
             {/* Project Info */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-4 border border-slate-700/50 card-hover">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+                <div className="bg-surface rounded-2xl p-4 border border-line card-hover">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-blue-500/20 rounded-xl flex items-center justify-center">
-                            <Calendar className="w-5 h-5 text-blue-400" />
+                        <div className="w-10 h-10 bg-accent-soft rounded-xl flex items-center justify-center">
+                            <Calendar className="w-5 h-5 text-accent-ink" />
                         </div>
                         <div>
-                            <p className="text-slate-400 text-sm">Deadline</p>
-                            <p className="text-white font-medium">
+                            <p className="text-muted text-sm">Deadline</p>
+                            <p className="text-ink font-medium">
                                 {project.deadline
                                     ? format(
                                           new Date(project.deadline),
@@ -391,28 +393,28 @@ const ProjectDetails = () => {
                     </div>
                 </div>
 
-                <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-4 border border-slate-700/50 card-hover">
+                <div className="bg-surface rounded-2xl p-4 border border-line card-hover">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-purple-500/20 rounded-xl flex items-center justify-center">
-                            <Users className="w-5 h-5 text-purple-400" />
+                        <div className="w-10 h-10 bg-purple-50 rounded-xl flex items-center justify-center">
+                            <Users className="w-5 h-5 text-purple-700" />
                         </div>
                         <div>
-                            <p className="text-slate-400 text-sm">Team</p>
-                            <p className="text-white font-medium">
+                            <p className="text-muted text-sm">Team</p>
+                            <p className="text-ink font-medium">
                                 {project.members?.length || 1} members
                             </p>
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-4 border border-slate-700/50 card-hover">
+                <div className="bg-surface rounded-2xl p-4 border border-line card-hover">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-green-500/20 rounded-xl flex items-center justify-center">
-                            <CheckCircle2 className="w-5 h-5 text-green-400" />
+                        <div className="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center">
+                            <CheckCircle2 className="w-5 h-5 text-green-700" />
                         </div>
                         <div>
-                            <p className="text-slate-400 text-sm">Progress</p>
-                            <p className="text-white font-medium">
+                            <p className="text-muted text-sm">Progress</p>
+                            <p className="text-ink font-medium">
                                 {tasksByStatus["Done"].length}/{tasks.length}{" "}
                                 tasks done
                             </p>
@@ -420,13 +422,13 @@ const ProjectDetails = () => {
                     </div>
                 </div>
 
-                <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-4 border border-slate-700/50 card-hover">
+                <div className="bg-surface rounded-2xl p-4 border border-line card-hover">
                     <div className="flex items-center gap-3">
                         <div
                             className={`w-10 h-10 rounded-xl flex items-center justify-center ${
                                 projectHealth?.riskScore > 50
-                                    ? "bg-red-500/20"
-                                    : "bg-green-500/20"
+                                    ? "bg-red-50"
+                                    : "bg-green-50"
                             }`}
                         >
                             <AlertTriangle
@@ -436,15 +438,15 @@ const ProjectDetails = () => {
                             />
                         </div>
                         <div>
-                            <p className="text-slate-400 text-sm">
-                                Risk Score
-                            </p>
+                            <p className="text-muted text-sm">Risk score</p>
                             <p
                                 className={`font-medium ${getRiskScoreColor(
                                     projectHealth?.riskScore || 0,
                                 )}`}
                             >
-                                {projectHealth?.riskScore ?? "N/A"}%
+                                {projectHealth
+                                    ? `${projectHealth.riskScore} / 100`
+                                    : "N/A"}
                             </p>
                         </div>
                     </div>
@@ -452,20 +454,20 @@ const ProjectDetails = () => {
             </div>
 
             {/* AI Insight */}
-            <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl border border-slate-700/50 p-5">
+            <div className="bg-surface rounded-2xl border border-line p-5">
                 <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-yellow-500/20 rounded-lg flex items-center justify-center">
-                            <Lightbulb className="w-4 h-4 text-yellow-400" />
+                        <div className="w-8 h-8 bg-yellow-50 rounded-lg flex items-center justify-center">
+                            <Lightbulb className="w-4 h-4 text-yellow-700" />
                         </div>
-                        <h2 className="text-lg font-semibold text-white">
+                        <h2 className="text-lg font-semibold text-ink">
                             AI Insight
                         </h2>
                     </div>
                     <button
                         onClick={fetchInsight}
                         disabled={loadingInsight}
-                        className="flex items-center gap-2 px-4 py-2 bg-slate-700/50 hover:bg-slate-600/50 text-white text-sm rounded-xl transition-all border border-slate-600/50"
+                        className="flex items-center gap-2 px-4 py-2 bg-subtle hover:bg-line text-ink text-sm rounded-xl transition-all border border-line"
                     >
                         {loadingInsight ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -476,9 +478,9 @@ const ProjectDetails = () => {
                     </button>
                 </div>
                 {insight ? (
-                    <p className="text-slate-300">{insight.insight}</p>
+                    <p className="text-ink-soft">{insight.insight}</p>
                 ) : (
-                    <p className="text-slate-500">
+                    <p className="text-muted">
                         Click "Generate" to get AI-powered insights about your
                         project.
                     </p>
@@ -487,7 +489,7 @@ const ProjectDetails = () => {
 
             {/* Task Board */}
             <div className="flex items-center justify-between">
-                <h2 className="text-xl font-semibold text-white">Tasks</h2>
+                <h2 className="text-xl font-semibold text-ink">Tasks</h2>
                 {canManageTasks && (
                     <button
                         onClick={() => {
@@ -501,7 +503,7 @@ const ProjectDetails = () => {
                             });
                             setShowTaskModal(true);
                         }}
-                        className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white rounded-xl transition-all shadow-lg shadow-blue-500/20"
+                        className="flex items-center gap-2 px-4 py-2.5 bg-accent hover:bg-accent-hover disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl transition-all"
                     >
                         <Plus className="w-4 h-4" />
                         Add Task
@@ -512,24 +514,21 @@ const ProjectDetails = () => {
             {/* Kanban Board */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {Object.entries(tasksByStatus).map(([status, statusTasks]) => (
-                    <div
-                        key={status}
-                        className="bg-slate-800/30 backdrop-blur-sm rounded-2xl p-4 border border-slate-700/30"
-                    >
+                    <div key={status} className="rounded-2xl">
                         <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-white font-medium flex items-center gap-2">
+                            <h3 className="text-ink font-medium flex items-center gap-2">
                                 <span
                                     className={`w-3 h-3 rounded-full ${
                                         status === "Todo"
-                                            ? "bg-slate-500"
+                                            ? "bg-muted"
                                             : status === "In Progress"
-                                              ? "bg-blue-500"
+                                              ? "bg-accent"
                                               : "bg-green-500"
                                     }`}
                                 />
                                 {status}
                             </h3>
-                            <span className="text-slate-400 text-sm px-2 py-0.5 bg-slate-700/50 rounded-lg">
+                            <span className="text-muted text-sm px-2 py-0.5 bg-subtle rounded-lg">
                                 {statusTasks.length}
                             </span>
                         </div>
@@ -538,10 +537,10 @@ const ProjectDetails = () => {
                             {statusTasks.map((task) => (
                                 <div
                                     key={task._id}
-                                    className="bg-slate-800/80 rounded-xl p-4 border border-slate-700/50 hover:border-slate-600/70 transition-all card-hover"
+                                    className="bg-surface rounded-xl p-4 border border-line hover:border-line-strong transition-all card-hover"
                                 >
                                     <div className="flex items-start justify-between mb-2">
-                                        <h4 className="text-white font-medium">
+                                        <h4 className="text-ink font-medium">
                                             {task.title}
                                         </h4>
                                         {canManageTasks && (
@@ -555,9 +554,18 @@ const ProjectDetails = () => {
                                                                 : task._id,
                                                         )
                                                     }
-                                                    className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-lg transition-all"
+                                                    aria-label={`Actions for ${task.title}`}
+                                                    aria-haspopup="menu"
+                                                    aria-expanded={
+                                                        openTaskMenu ===
+                                                        task._id
+                                                    }
+                                                    className="p-3 sm:p-1.5 text-muted hover:text-ink hover:bg-subtle rounded-lg transition-colors"
                                                 >
-                                                    <MoreVertical className="w-4 h-4" />
+                                                    <MoreVertical
+                                                        className="w-4 h-4"
+                                                        aria-hidden="true"
+                                                    />
                                                 </button>
                                                 {openTaskMenu === task._id && (
                                                     <>
@@ -569,7 +577,7 @@ const ProjectDetails = () => {
                                                                 )
                                                             }
                                                         />
-                                                        <div className="absolute right-0 top-6 w-40 bg-slate-700/90 backdrop-blur-sm rounded-xl shadow-xl z-20 py-1 border border-slate-600/50">
+                                                        <div className="absolute right-0 top-6 w-40 bg-subtle rounded-xl shadow-xl z-20 py-1 border border-line">
                                                             <button
                                                                 onClick={() => {
                                                                     setEditingTask(
@@ -609,7 +617,7 @@ const ProjectDetails = () => {
                                                                         null,
                                                                     );
                                                                 }}
-                                                                className="flex items-center gap-2 w-full px-3 py-2 text-slate-300 hover:bg-slate-600/50 transition-colors"
+                                                                className="flex items-center gap-2 w-full px-3 py-2 text-ink-soft hover:bg-line transition-colors"
                                                             >
                                                                 <Edit className="w-4 h-4" />
                                                                 Edit
@@ -620,7 +628,7 @@ const ProjectDetails = () => {
                                                                         task._id,
                                                                     )
                                                                 }
-                                                                className="flex items-center gap-2 w-full px-3 py-2 text-red-400 hover:bg-slate-600/50 transition-colors"
+                                                                className="flex items-center gap-2 w-full px-3 py-2 text-red-700 hover:bg-line transition-colors"
                                                             >
                                                                 <Trash2 className="w-4 h-4" />
                                                                 Delete
@@ -633,7 +641,7 @@ const ProjectDetails = () => {
                                     </div>
 
                                     {task.description && (
-                                        <p className="text-slate-400 text-sm mb-3 line-clamp-2">
+                                        <p className="text-muted text-sm mb-3 line-clamp-2">
                                             {task.description}
                                         </p>
                                     )}
@@ -642,19 +650,19 @@ const ProjectDetails = () => {
                                         <span
                                             className={`text-xs font-medium px-2 py-0.5 rounded-lg ${
                                                 task.priority === "Critical"
-                                                    ? "bg-red-500/20 text-red-400"
+                                                    ? "bg-red-50 text-red-700"
                                                     : task.priority === "High"
-                                                      ? "bg-orange-500/20 text-orange-400"
+                                                      ? "bg-orange-50 text-orange-700"
                                                       : task.priority ===
                                                           "Medium"
-                                                        ? "bg-yellow-500/20 text-yellow-400"
-                                                        : "bg-green-500/20 text-green-400"
+                                                        ? "bg-yellow-50 text-yellow-700"
+                                                        : "bg-green-50 text-green-700"
                                             }`}
                                         >
                                             {task.priority}
                                         </span>
                                         {task.dueDate && (
-                                            <span className="text-slate-400 text-xs flex items-center gap-1">
+                                            <span className="text-muted text-xs flex items-center gap-1">
                                                 <Clock className="w-3 h-3" />
                                                 {format(
                                                     new Date(task.dueDate),
@@ -668,7 +676,7 @@ const ProjectDetails = () => {
                                     {task.assignees &&
                                         task.assignees.length > 0 && (
                                             <div className="flex items-center gap-2 mt-2">
-                                                <Users className="w-3 h-3 text-slate-500" />
+                                                <Users className="w-3 h-3 text-muted" />
                                                 <div className="flex -space-x-1">
                                                     {task.assignees
                                                         .slice(0, 4)
@@ -688,7 +696,7 @@ const ProjectDetails = () => {
                                                                             assignee,
                                                                         );
                                                                     }}
-                                                                    className="w-6 h-6 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-[10px] font-medium border-2 border-slate-800 hover:scale-110 transition-transform cursor-pointer"
+                                                                    className="w-6 h-6 bg-accent rounded-full flex items-center justify-center text-white text-[10px] font-medium border-2 border-line hover:scale-110 transition-transform cursor-pointer"
                                                                     title={
                                                                         assignee.username ||
                                                                         "Assignee"
@@ -701,14 +709,14 @@ const ProjectDetails = () => {
                                                         )}
                                                     {task.assignees.length >
                                                         4 && (
-                                                        <div className="w-6 h-6 bg-slate-600 rounded-full flex items-center justify-center text-white text-[10px] font-medium border-2 border-slate-800">
+                                                        <div className="w-6 h-6 bg-line rounded-full flex items-center justify-center text-ink text-[10px] font-medium border-2 border-line">
                                                             +
                                                             {task.assignees
                                                                 .length - 4}
                                                         </div>
                                                     )}
                                                 </div>
-                                                <span className="text-slate-500 text-xs">
+                                                <span className="text-muted text-xs">
                                                     {task.assignees.length}{" "}
                                                     assigned
                                                 </span>
@@ -716,7 +724,7 @@ const ProjectDetails = () => {
                                         )}
 
                                     {/* Status change buttons */}
-                                    <div className="flex gap-2 mt-3 pt-3 border-t border-slate-700/50">
+                                    <div className="flex gap-2 mt-3 pt-3 border-t border-line">
                                         {status !== "Todo" && (
                                             <button
                                                 onClick={() =>
@@ -725,7 +733,7 @@ const ProjectDetails = () => {
                                                         "Todo",
                                                     )
                                                 }
-                                                className="flex-1 py-1.5 text-xs bg-slate-700/50 hover:bg-slate-600/50 text-slate-300 rounded-lg transition-colors"
+                                                className="flex-1 py-3 sm:py-1.5 text-xs bg-subtle hover:bg-line text-ink-soft rounded-lg transition-colors"
                                             >
                                                 Todo
                                             </button>
@@ -738,7 +746,7 @@ const ProjectDetails = () => {
                                                         "In Progress",
                                                     )
                                                 }
-                                                className="flex-1 py-1.5 text-xs bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 rounded-lg transition-colors"
+                                                className="flex-1 py-3 sm:py-1.5 text-xs bg-accent-soft hover:bg-violet-200 text-accent-ink rounded-lg transition-colors"
                                             >
                                                 In Progress
                                             </button>
@@ -751,7 +759,7 @@ const ProjectDetails = () => {
                                                         "Done",
                                                     )
                                                 }
-                                                className="flex-1 py-1.5 text-xs bg-green-600/20 hover:bg-green-600/30 text-green-400 rounded-lg transition-colors"
+                                                className="flex-1 py-3 sm:py-1.5 text-xs bg-green-50 hover:bg-green-100 text-green-700 rounded-lg transition-colors"
                                             >
                                                 Done
                                             </button>
@@ -761,7 +769,7 @@ const ProjectDetails = () => {
                             ))}
 
                             {statusTasks.length === 0 && (
-                                <div className="text-center py-8 text-slate-500 text-sm">
+                                <div className="text-center py-8 text-muted text-sm">
                                     No tasks
                                 </div>
                             )}
@@ -771,18 +779,18 @@ const ProjectDetails = () => {
             </div>
 
             {/* Team Members */}
-            <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl border border-slate-700/50 p-5">
+            <div className="bg-surface rounded-2xl border border-line p-5">
                 <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-                        <div className="w-8 h-8 bg-purple-500/20 rounded-lg flex items-center justify-center">
-                            <Users className="w-4 h-4 text-purple-400" />
+                    <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
+                        <div className="w-8 h-8 bg-purple-50 rounded-lg flex items-center justify-center">
+                            <Users className="w-4 h-4 text-purple-700" />
                         </div>
                         Team Members ({project.members?.length || 0})
                     </h2>
                     {canManageTasks && (
                         <button
                             onClick={() => setShowMemberModal(true)}
-                            className="flex items-center gap-2 px-4 py-2 bg-slate-700/50 hover:bg-slate-600/50 text-white text-sm rounded-xl transition-all border border-slate-600/50"
+                            className="flex items-center gap-2 px-4 py-2 bg-subtle hover:bg-line text-ink text-sm rounded-xl transition-all border border-line"
                         >
                             <Plus className="w-4 h-4" />
                             Add Member
@@ -790,17 +798,18 @@ const ProjectDetails = () => {
                     )}
                 </div>
 
-                <div className="divide-y divide-slate-700/50">
+                <div className="divide-y divide-line">
                     {project.members?.map((member, index) => (
                         <div
                             key={index}
-                            className="flex items-center gap-4 py-3 px-2 hover:bg-slate-700/30 rounded-xl transition-colors relative"
+                            className="flex items-center gap-4 py-3 px-2 hover:bg-subtle rounded-xl transition-colors relative"
                         >
-                            <div
+                            <button
+                                type="button"
                                 onClick={() =>
                                     handleUserClick(member.user, member.role)
                                 }
-                                className="flex items-center gap-4 flex-1 cursor-pointer"
+                                className="flex items-center gap-4 flex-1 min-w-0 text-left rounded-xl"
                             >
                                 {member.user?.avatar?.url ? (
                                     <img
@@ -809,31 +818,31 @@ const ProjectDetails = () => {
                                         className="w-10 h-10 rounded-xl object-cover"
                                     />
                                 ) : (
-                                    <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-xl flex items-center justify-center text-white text-sm font-medium">
+                                    <div className="w-10 h-10 bg-accent rounded-xl flex items-center justify-center text-white text-sm font-medium">
                                         {member.user?.username?.[0]?.toUpperCase() ||
                                             "U"}
                                     </div>
                                 )}
                                 <div className="flex-1">
-                                    <p className="text-white font-medium">
+                                    <p className="text-ink font-medium">
                                         {member.user?.fullName ||
                                             member.user?.username ||
                                             "User"}
                                     </p>
-                                    <p className="text-slate-400 text-sm">
+                                    <p className="text-muted text-sm">
                                         @{member.user?.username || "unknown"} •{" "}
                                         {member.user?.email || "No email"}
                                     </p>
                                 </div>
-                            </div>
+                            </button>
                             <div className="flex items-center gap-2">
                                 <span
                                     className={`px-2 py-1 text-xs font-medium rounded-full ${
                                         member.role === "admin"
-                                            ? "bg-purple-500/20 text-purple-400 border border-purple-500/30"
+                                            ? "bg-purple-50 text-purple-700 border border-purple-200"
                                             : member.role === "project_admin"
-                                              ? "bg-blue-500/20 text-blue-400 border border-blue-500/30"
-                                              : "bg-slate-600 text-slate-300"
+                                              ? "bg-accent-soft text-accent-ink border border-violet-200"
+                                              : "bg-line text-ink-soft"
                                     }`}
                                 >
                                     {member.role === "admin"
@@ -856,14 +865,27 @@ const ProjectDetails = () => {
                                                         : member.user?._id,
                                                 );
                                             }}
-                                            className="p-1.5 hover:bg-slate-600/50 rounded-lg transition-colors"
+                                            aria-label={`Actions for ${
+                                                member.user?.fullName ||
+                                                member.user?.username ||
+                                                "member"
+                                            }`}
+                                            aria-haspopup="menu"
+                                            aria-expanded={
+                                                openMemberMenu ===
+                                                member.user?._id
+                                            }
+                                            className="p-3 sm:p-1.5 hover:bg-line rounded-lg transition-colors"
                                         >
-                                            <MoreVertical className="w-4 h-4 text-slate-400" />
+                                            <MoreVertical
+                                                className="w-4 h-4 text-muted"
+                                                aria-hidden="true"
+                                            />
                                         </button>
 
                                         {openMemberMenu ===
                                             member.user?._id && (
-                                            <div className="absolute right-0 top-8 z-20 bg-slate-800/95 backdrop-blur-xl border border-slate-700/50 rounded-xl shadow-lg py-1 min-w-[140px]">
+                                            <div className="absolute right-0 top-8 z-20 bg-surface border border-line rounded-xl shadow-lg py-1 min-w-[140px]">
                                                 {isAdmin && (
                                                     <button
                                                         onClick={(e) => {
@@ -878,7 +900,7 @@ const ProjectDetails = () => {
                                                                 null,
                                                             );
                                                         }}
-                                                        className="w-full px-3 py-2 text-left text-sm text-slate-300 hover:bg-slate-700/50 flex items-center gap-2 transition-colors"
+                                                        className="w-full px-3 py-2 text-left text-sm text-ink-soft hover:bg-subtle flex items-center gap-2 transition-colors"
                                                     >
                                                         <Shield className="w-4 h-4" />
                                                         Edit Role
@@ -891,7 +913,7 @@ const ProjectDetails = () => {
                                                             member.user?._id,
                                                         );
                                                     }}
-                                                    className="w-full px-3 py-2 text-left text-sm text-red-400 hover:bg-slate-700/50 flex items-center gap-2 transition-colors"
+                                                    className="w-full px-3 py-2 text-left text-sm text-red-700 hover:bg-subtle flex items-center gap-2 transition-colors"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                     Remove
@@ -904,7 +926,7 @@ const ProjectDetails = () => {
                         </div>
                     ))}
                     {(!project.members || project.members.length === 0) && (
-                        <div className="text-center py-8 text-slate-500">
+                        <div className="text-center py-8 text-muted">
                             No team members yet
                         </div>
                     )}
@@ -922,10 +944,14 @@ const ProjectDetails = () => {
             >
                 <form onSubmit={handleCreateTask} className="space-y-4">
                     <div>
-                        <label className="block text-sm font-medium text-slate-300 mb-2">
-                            Title <span className="text-red-400">*</span>
+                        <label
+                            htmlFor="task-title"
+                            className="block text-sm font-medium text-ink-soft mb-2"
+                        >
+                            Title <span className="text-red-700">*</span>
                         </label>
                         <input
+                            id="task-title"
                             type="text"
                             value={taskForm.title}
                             onChange={(e) =>
@@ -934,16 +960,20 @@ const ProjectDetails = () => {
                                     title: e.target.value,
                                 })
                             }
-                            className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all input-glow"
+                            className="w-full px-4 py-3 bg-subtle border border-line rounded-xl text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-400 transition-all input-glow"
                             placeholder="Task title"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-300 mb-2">
+                        <label
+                            htmlFor="task-description"
+                            className="block text-sm font-medium text-ink-soft mb-2"
+                        >
                             Description
                         </label>
                         <textarea
+                            id="task-description"
                             value={taskForm.description}
                             onChange={(e) =>
                                 setTaskForm({
@@ -952,17 +982,21 @@ const ProjectDetails = () => {
                                 })
                             }
                             rows={3}
-                            className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all resize-none input-glow"
+                            className="w-full px-4 py-3 bg-subtle border border-line rounded-xl text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-400 transition-all resize-none input-glow"
                             placeholder="Task description"
                         />
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-medium text-slate-300 mb-2">
+                            <label
+                                htmlFor="task-priority"
+                                className="block text-sm font-medium text-ink-soft mb-2"
+                            >
                                 Priority
                             </label>
                             <select
+                                id="task-priority"
                                 value={taskForm.priority}
                                 onChange={(e) =>
                                     setTaskForm({
@@ -970,7 +1004,7 @@ const ProjectDetails = () => {
                                         priority: e.target.value,
                                     })
                                 }
-                                className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
+                                className="w-full px-4 py-3 bg-subtle border border-line rounded-xl text-ink focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-400 transition-all"
                             >
                                 <option value="Low">Low</option>
                                 <option value="Medium">Medium</option>
@@ -980,10 +1014,14 @@ const ProjectDetails = () => {
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-slate-300 mb-2">
+                            <label
+                                htmlFor="task-due-date"
+                                className="block text-sm font-medium text-ink-soft mb-2"
+                            >
                                 Due Date
                             </label>
                             <input
+                                id="task-due-date"
                                 type="date"
                                 value={taskForm.dueDate}
                                 onChange={(e) =>
@@ -992,21 +1030,28 @@ const ProjectDetails = () => {
                                         dueDate: e.target.value,
                                     })
                                 }
-                                className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all input-glow"
+                                className="w-full px-4 py-3 bg-subtle border border-line rounded-xl text-ink focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-400 transition-all input-glow"
                             />
                         </div>
                     </div>
 
                     {/* Assignees Selection */}
                     <div>
-                        <label className="block text-sm font-medium text-slate-300 mb-2">
+                        <p
+                            id="task-assignees-label"
+                            className="block text-sm font-medium text-ink-soft mb-2"
+                        >
                             Assignees
-                        </label>
-                        <div className="space-y-2 max-h-40 overflow-y-auto">
+                        </p>
+                        <div
+                            role="group"
+                            aria-labelledby="task-assignees-label"
+                            className="space-y-2 max-h-40 overflow-y-auto"
+                        >
                             {project.members?.map((member) => (
                                 <label
                                     key={member.user?._id || member.user}
-                                    className="flex items-center gap-3 p-3 bg-slate-700/30 rounded-xl cursor-pointer hover:bg-slate-700/50 transition-colors"
+                                    className="flex items-center gap-3 p-3 bg-subtle rounded-xl cursor-pointer hover:bg-subtle transition-colors"
                                 >
                                     <input
                                         type="checkbox"
@@ -1035,25 +1080,25 @@ const ProjectDetails = () => {
                                                 });
                                             }
                                         }}
-                                        className="w-4 h-4 text-blue-600 bg-slate-600 border-slate-500 rounded focus:ring-blue-500"
+                                        className="w-4 h-4 text-accent-ink bg-line border-line-strong rounded focus:ring-violet-500/30"
                                     />
-                                    <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-purple-500 rounded-lg flex items-center justify-center text-white text-xs font-medium">
+                                    <div className="w-6 h-6 bg-accent rounded-lg flex items-center justify-center text-white text-xs font-medium">
                                         {member.user?.username?.[0]?.toUpperCase() ||
                                             "U"}
                                     </div>
-                                    <span className="text-white text-sm">
+                                    <span className="text-ink text-sm">
                                         {member.user?.username ||
                                             member.user?.email ||
                                             "User"}
                                     </span>
-                                    <span className="text-slate-400 text-xs capitalize ml-auto">
+                                    <span className="text-muted text-xs capitalize ml-auto">
                                         {member.role}
                                     </span>
                                 </label>
                             ))}
                             {(!project.members ||
                                 project.members.length === 0) && (
-                                <p className="text-slate-500 text-sm">
+                                <p className="text-muted text-sm">
                                     No team members available
                                 </p>
                             )}
@@ -1067,13 +1112,13 @@ const ProjectDetails = () => {
                                 setShowTaskModal(false);
                                 setEditingTask(null);
                             }}
-                            className="flex-1 px-4 py-3 bg-slate-700/50 hover:bg-slate-600/50 text-white rounded-xl transition-all border border-slate-600/50"
+                            className="flex-1 px-4 py-3 bg-subtle hover:bg-line text-ink rounded-xl transition-all border border-line"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
-                            className="flex-1 px-4 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white rounded-xl transition-all shadow-lg shadow-blue-500/20"
+                            className="flex-1 px-4 py-3 bg-accent hover:bg-accent-hover disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl transition-all"
                         >
                             {editingTask ? "Update Task" : "Create Task"}
                         </button>
@@ -1090,14 +1135,18 @@ const ProjectDetails = () => {
             >
                 <form onSubmit={handleAddMember} className="space-y-4">
                     <div>
-                        <label className="block text-sm font-medium text-slate-300 mb-2">
+                        <label
+                            htmlFor="member-email"
+                            className="block text-sm font-medium text-ink-soft mb-2"
+                        >
                             Email Address
                         </label>
                         <input
+                            id="member-email"
                             type="email"
                             value={memberEmail}
                             onChange={(e) => setMemberEmail(e.target.value)}
-                            className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all input-glow"
+                            className="w-full px-4 py-3 bg-subtle border border-line rounded-xl text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-400 transition-all input-glow"
                             placeholder="member@example.com"
                         />
                     </div>
@@ -1106,13 +1155,13 @@ const ProjectDetails = () => {
                         <button
                             type="button"
                             onClick={() => setShowMemberModal(false)}
-                            className="flex-1 px-4 py-3 bg-slate-700/50 hover:bg-slate-600/50 text-white rounded-xl transition-all border border-slate-600/50"
+                            className="flex-1 px-4 py-3 bg-subtle hover:bg-line text-ink rounded-xl transition-all border border-line"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
-                            className="flex-1 px-4 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white rounded-xl transition-all shadow-lg shadow-blue-500/20"
+                            className="flex-1 px-4 py-3 bg-accent hover:bg-accent-hover disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl transition-all"
                         >
                             Add Member
                         </button>
@@ -1141,63 +1190,61 @@ const ProjectDetails = () => {
                                     className="w-20 h-20 rounded-full object-cover mb-4"
                                 />
                             ) : (
-                                <div className="w-20 h-20 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mb-4">
+                                <div className="w-20 h-20 bg-accent rounded-full flex items-center justify-center text-white text-2xl font-bold mb-4">
                                     {selectedUser.username?.[0]?.toUpperCase() ||
                                         "U"}
                                 </div>
                             )}
-                            <h3 className="text-xl font-semibold text-white">
+                            <h3 className="text-xl font-semibold text-ink">
                                 {selectedUser.fullName ||
                                     selectedUser.username ||
                                     "User"}
                             </h3>
-                            <p className="text-slate-400">
+                            <p className="text-muted">
                                 @{selectedUser.username || "unknown"}
                             </p>
                         </div>
 
                         {/* User Details */}
                         <div className="space-y-3">
-                            <div className="flex items-center gap-3 p-3 bg-slate-700/30 rounded-xl">
-                                <Mail className="w-5 h-5 text-blue-400" />
+                            <div className="flex items-center gap-3 p-3 bg-subtle rounded-xl">
+                                <Mail className="w-5 h-5 text-accent-ink" />
                                 <div>
-                                    <p className="text-slate-400 text-xs">
-                                        Email
-                                    </p>
-                                    <p className="text-white">
+                                    <p className="text-muted text-xs">Email</p>
+                                    <p className="text-ink">
                                         {selectedUser.email ||
                                             "No email available"}
                                     </p>
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-3 p-3 bg-slate-700/30 rounded-xl">
-                                <User className="w-5 h-5 text-green-400" />
+                            <div className="flex items-center gap-3 p-3 bg-subtle rounded-xl">
+                                <User className="w-5 h-5 text-green-700" />
                                 <div>
-                                    <p className="text-slate-400 text-xs">
+                                    <p className="text-muted text-xs">
                                         Username
                                     </p>
-                                    <p className="text-white">
+                                    <p className="text-ink">
                                         {selectedUser.username || "Unknown"}
                                     </p>
                                 </div>
                             </div>
 
                             {selectedUser.role && (
-                                <div className="flex items-center gap-3 p-3 bg-slate-700/30 rounded-xl">
-                                    <Shield className="w-5 h-5 text-purple-400" />
+                                <div className="flex items-center gap-3 p-3 bg-subtle rounded-xl">
+                                    <Shield className="w-5 h-5 text-purple-700" />
                                     <div>
-                                        <p className="text-slate-400 text-xs">
+                                        <p className="text-muted text-xs">
                                             Role in Project
                                         </p>
                                         <span
                                             className={`inline-block mt-1 px-2 py-1 text-xs font-medium rounded-full ${
                                                 selectedUser.role === "admin"
-                                                    ? "bg-purple-500/20 text-purple-400 border border-purple-500/30"
+                                                    ? "bg-purple-50 text-purple-700 border border-purple-200"
                                                     : selectedUser.role ===
                                                         "project_admin"
-                                                      ? "bg-blue-500/20 text-blue-400 border border-blue-500/30"
-                                                      : "bg-slate-600 text-slate-300"
+                                                      ? "bg-accent-soft text-accent-ink border border-violet-200"
+                                                      : "bg-line text-ink-soft"
                                             }`}
                                         >
                                             {selectedUser.role === "admin"
@@ -1218,7 +1265,7 @@ const ProjectDetails = () => {
                                 setShowUserInfoModal(false);
                                 setSelectedUser(null);
                             }}
-                            className="w-full px-4 py-3 bg-slate-700/50 hover:bg-slate-600/50 text-white rounded-xl transition-all border border-slate-600/50"
+                            className="w-full px-4 py-3 bg-subtle hover:bg-line text-ink rounded-xl transition-all border border-line"
                         >
                             Close
                         </button>
@@ -1239,7 +1286,7 @@ const ProjectDetails = () => {
                 {selectedMember && (
                     <div className="space-y-6">
                         {/* Member Info */}
-                        <div className="flex items-center gap-4 p-4 bg-slate-700/30 rounded-xl">
+                        <div className="flex items-center gap-4 p-4 bg-subtle rounded-xl">
                             {selectedMember.user?.avatar?.url ? (
                                 <img
                                     src={selectedMember.user.avatar.url}
@@ -1247,18 +1294,18 @@ const ProjectDetails = () => {
                                     className="w-12 h-12 rounded-full object-cover"
                                 />
                             ) : (
-                                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center text-white text-lg font-bold">
+                                <div className="w-12 h-12 bg-accent rounded-full flex items-center justify-center text-white text-lg font-bold">
                                     {selectedMember.user?.username?.[0]?.toUpperCase() ||
                                         "U"}
                                 </div>
                             )}
                             <div>
-                                <p className="text-white font-medium">
+                                <p className="text-ink font-medium">
                                     {selectedMember.user?.fullName ||
                                         selectedMember.user?.username ||
                                         "User"}
                                 </p>
-                                <p className="text-slate-400 text-sm">
+                                <p className="text-muted text-sm">
                                     @
                                     {selectedMember.user?.username || "unknown"}
                                 </p>
@@ -1267,10 +1314,17 @@ const ProjectDetails = () => {
 
                         {/* Role Selection */}
                         <div className="space-y-3">
-                            <label className="block text-sm font-medium text-slate-300">
+                            <p
+                                id="member-role-label"
+                                className="block text-sm font-medium text-ink-soft"
+                            >
                                 Select Role
-                            </label>
-                            <div className="space-y-2">
+                            </p>
+                            <div
+                                role="group"
+                                aria-labelledby="member-role-label"
+                                className="space-y-2"
+                            >
                                 {[
                                     {
                                         value: "admin",
@@ -1298,8 +1352,8 @@ const ProjectDetails = () => {
                                         }
                                         className={`w-full p-3 text-left rounded-xl border transition-all ${
                                             selectedMember.role === role.value
-                                                ? "border-purple-500 bg-purple-500/10"
-                                                : "border-slate-600/50 hover:border-slate-500 hover:bg-slate-700/50"
+                                                ? "border-purple-500 bg-purple-50"
+                                                : "border-line hover:border-line-strong hover:bg-subtle"
                                         }`}
                                     >
                                         <div className="flex items-center justify-between">
@@ -1308,19 +1362,19 @@ const ProjectDetails = () => {
                                                     className={`font-medium ${
                                                         selectedMember.role ===
                                                         role.value
-                                                            ? "text-purple-400"
-                                                            : "text-white"
+                                                            ? "text-purple-700"
+                                                            : "text-ink"
                                                     }`}
                                                 >
                                                     {role.label}
                                                 </p>
-                                                <p className="text-sm text-slate-400">
+                                                <p className="text-sm text-muted">
                                                     {role.desc}
                                                 </p>
                                             </div>
                                             {selectedMember.role ===
                                                 role.value && (
-                                                <CheckCircle2 className="w-5 h-5 text-purple-400" />
+                                                <CheckCircle2 className="w-5 h-5 text-purple-700" />
                                             )}
                                         </div>
                                     </button>
@@ -1334,7 +1388,7 @@ const ProjectDetails = () => {
                                 setShowEditRoleModal(false);
                                 setSelectedMember(null);
                             }}
-                            className="w-full px-4 py-3 bg-slate-700/50 hover:bg-slate-600/50 text-white rounded-xl transition-all border border-slate-600/50"
+                            className="w-full px-4 py-3 bg-subtle hover:bg-line text-ink rounded-xl transition-all border border-line"
                         >
                             Cancel
                         </button>
