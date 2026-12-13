@@ -47,6 +47,10 @@ const ProjectSchema = new mongoose.Schema(
             type: Date,
             required: true,
         },
+        // When the risk evaluator last re-checked this project's tasks
+        risksEvaluatedAt: {
+            type: Date,
+        },
     },
     { timestamps: true },
 );

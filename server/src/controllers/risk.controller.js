@@ -4,10 +4,12 @@ import asyncHandler from "../utils/async-handler.js";
 import { ApiResponse } from "../utils/api-response.js";
 import { ApiError } from "../utils/api-error.js";
 import { getProjectForMember } from "../utils/project-access.js";
+import { refreshProjectRisks } from "../services/taskRiskEvaluator.js";
 
 export const getRiskTimeline = asyncHandler(async (req, res) => {
     const { projectId } = req.params;
     await getProjectForMember(projectId, req.user._id);
+    await refreshProjectRisks(projectId);
     const { from, to } = req.query;
 
     const query = { project: projectId };
@@ -38,6 +40,7 @@ export const getRiskTimeline = asyncHandler(async (req, res) => {
 export const getProjectRisks = asyncHandler(async (req, res) => {
     const { projectId } = req.params;
     await getProjectForMember(projectId, req.user._id);
+    await refreshProjectRisks(projectId);
     const { taskId, type } = req.query;
 
     const query = { project: projectId };
@@ -84,6 +87,8 @@ export const resolveRisk = asyncHandler(async (req, res) => {
     await getProjectForMember(risk.project, req.user._id);
 
     risk.status = "resolved";
+    risk.resolvedAt = new Date();
+    risk.autoResolved = false; // dismissed by a user
     await risk.save();
 
     res.status(200).json(
@@ -94,6 +99,7 @@ export const resolveRisk = asyncHandler(async (req, res) => {
 export const getTopRiskTasks = asyncHandler(async (req, res) => {
     const { projectId } = req.params;
     await getProjectForMember(projectId, req.user._id);
+    await refreshProjectRisks(projectId);
     const topN = parseInt(req.query.top || 5);
 
     const risks = await RiskSignal.find({
@@ -129,6 +135,7 @@ export const getTopRiskTasks = asyncHandler(async (req, res) => {
 export const evaluateProjectRisk = asyncHandler(async (req, res) => {
     const { projectId } = req.params;
     await getProjectForMember(projectId, req.user._id);
+    await refreshProjectRisks(projectId);
     const risks = await RiskSignal.find({ project: projectId });
     if (!risks) {
         return res

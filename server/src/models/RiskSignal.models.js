@@ -33,10 +33,29 @@ const RiskSignalSchema = new mongoose.Schema({
         enum: ["open", "acknowledged", "resolved"],
         default: "open",
     },
+    resolvedAt: {
+        type: Date,
+    },
+    // true when the evaluator resolved it because the condition ended;
+    // false when a user resolved (dismissed) it
+    autoResolved: {
+        type: Boolean,
+        default: false,
+    },
     createdAt: {
         type: Date,
         default: Date.now,
     },
 });
+
+// At most one open signal per task and risk type, even when two evaluations
+// run at the same time
+RiskSignalSchema.index(
+    { task: 1, type: 1 },
+    {
+        unique: true,
+        partialFilterExpression: { status: "open", task: { $exists: true } },
+    },
+);
 
 export default mongoose.model("RiskSignal", RiskSignalSchema);
