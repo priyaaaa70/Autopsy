@@ -1,4 +1,5 @@
 import { User } from "../models/User.models.js";
+import Project from "../models/Project.models.js";
 import { ApiResponse } from "../utils/api-response.js";
 import { ApiError } from "../utils/api-error.js";
 import asyncHandler from "../utils/async-handler.js";
@@ -350,9 +351,16 @@ const changeCurrentPassword = asyncHandler(async (req, res) => {
 const getUserById = asyncHandler(async (req, res) => {
     const { userId } = req.params;
 
-    const user = await User.findById(userId).select(
-        "avatar username fullName email",
-    );
+    // Only expose users who share a project with the requester (or yourself)
+    const sharesProject =
+        userId === req.user._id.toString() ||
+        (await Project.exists({
+            "members.user": { $all: [req.user._id, userId] },
+        }));
+
+    const user = sharesProject
+        ? await User.findById(userId).select("avatar username fullName email")
+        : null;
 
     if (!user) {
         throw new ApiError(404, "User not found", []);
@@ -373,9 +381,16 @@ const getUsersByIds = asyncHandler(async (req, res) => {
         throw new ApiError(400, "User IDs array is required", []);
     }
 
-    const users = await User.find({ _id: { $in: userIds } }).select(
-        "avatar username fullName email",
-    );
+    // Only users who share a project with the requester (or the requester)
+    const visibleIds = await Project.distinct("members.user", {
+        "members.user": req.user._id,
+    });
+    const visible = new Set(visibleIds.map(String));
+    visible.add(req.user._id.toString());
+
+    const users = await User.find({
+        _id: { $in: userIds.filter((id) => visible.has(String(id))) },
+    }).select("avatar username fullName email");
 
     return res
         .status(200)
