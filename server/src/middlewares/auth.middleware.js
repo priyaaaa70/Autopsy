@@ -4,9 +4,10 @@ import { ApiError } from "../utils/api-error.js";
 import jwt from "jsonwebtoken";
 
 export const verifyJWT = asyncHandler(async (req, res, next) => {
+    // Prefer the token the client sends explicitly; fall back to the cookie
     const token =
-        req.cookies?.accessToken ||
-        req.header("Authorization")?.replace("Bearer ", "");
+        req.header("Authorization")?.replace("Bearer ", "") ||
+        req.cookies?.accessToken;
 
     if (!token) {
         throw new ApiError(401, "Unauthorized Request");

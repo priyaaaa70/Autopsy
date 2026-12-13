@@ -96,6 +96,9 @@ userSchema.methods.generateRefreshToken = function () {
         process.env.REFRESH_TOKEN_SECRET,
         {
             expiresIn: process.env.REFRESH_TOKEN_EXPIRY,
+            // Random ID: without it, two tokens issued in the same second are
+            // identical, and rotating would not revoke the old one
+            jwtid: crypto.randomUUID(),
         },
     );
 };

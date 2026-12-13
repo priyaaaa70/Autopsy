@@ -28,7 +28,7 @@ const router = express.Router();
 router.route("/register").post(userRegisterValidator(), validate, registerUser);
 router.route("/login").post(userLoginValidator(), validate, loginUser);
 router.route("/verify-email/:verificationToken").get(verifyEmail);
-router.route("/refresh-token").get(refreshAccessToken);
+router.route("/refresh-token").post(refreshAccessToken);
 router
     .route("/forgot-password")
     .post(userForgotPasswordValidator(), validate, forgotPasswordRequest);

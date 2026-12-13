@@ -5,6 +5,7 @@ import authRouter from "./routes/auth.routes.js";
 import riskRouter from "./routes/risk.routes.js";
 import insightRouter from "./routes/insight.routes.js";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import { healthCheck } from "./controllers/healthCheck.controller.js";
 import { ApiResponse } from "./utils/api-response.js";
 import connectDB from "./config/db.js";
@@ -35,6 +36,7 @@ app.use(
 );
 
 app.use(express.json());
+app.use(cookieParser()); // the refresh flow reads the refreshToken cookie
 app.use(express.static("public"));
 
 app.get("/api/health", healthCheck);

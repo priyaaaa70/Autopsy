@@ -23,36 +23,64 @@ api.interceptors.request.use(
     (error) => Promise.reject(error),
 );
 
-// Response interceptor to handle token refresh
+// Response interceptor: on a 401, get a new access token and retry once.
+//
+// Only one refresh runs at a time. The server rotates the refresh token on
+// every refresh, so if several requests failed at once (e.g. the Risks page
+// loads 4 in parallel) and each refreshed on its own, all but the first would
+// send an already-replaced token and log the user out.
+let refreshPromise = null;
+
+const refreshAccessToken = () => {
+    if (!refreshPromise) {
+        refreshPromise = axios
+            .post(`${API_BASE_URL}/auth/refresh-token`, null, {
+                withCredentials: true, // sends the httpOnly refreshToken cookie
+            })
+            .then((response) => {
+                const { accessToken } = response.data.data;
+                localStorage.setItem("accessToken", accessToken);
+                return accessToken;
+            })
+            .finally(() => {
+                refreshPromise = null;
+            });
+    }
+    return refreshPromise;
+};
+
+// A 401 from these means wrong credentials, not an expired session
+const NO_REFRESH_PATHS = ["/auth/login", "/auth/register", "/auth/refresh-token"];
+
 api.interceptors.response.use(
     (response) => response,
     async (error) => {
         const originalRequest = error.config;
+        const isAuthPath = NO_REFRESH_PATHS.some((path) =>
+            originalRequest?.url?.startsWith(path),
+        );
 
-        if (error.response?.status === 401 && !originalRequest._retry) {
-            originalRequest._retry = true;
-
-            try {
-                const response = await axios.get(
-                    `${API_BASE_URL}/auth/refresh-token`,
-                    {
-                        withCredentials: true,
-                    },
-                );
-
-                const { accessToken } = response.data.data;
-                localStorage.setItem("accessToken", accessToken);
-                originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-
-                return api(originalRequest);
-            } catch (refreshError) {
-                localStorage.removeItem("accessToken");
-                window.location.href = "/login";
-                return Promise.reject(refreshError);
-            }
+        if (
+            error.response?.status !== 401 ||
+            !originalRequest ||
+            originalRequest._retry ||
+            isAuthPath
+        ) {
+            return Promise.reject(error);
         }
 
-        return Promise.reject(error);
+        originalRequest._retry = true;
+        try {
+            const accessToken = await refreshAccessToken();
+            originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+            return api(originalRequest);
+        } catch (refreshError) {
+            localStorage.removeItem("accessToken");
+            if (window.location.pathname !== "/login") {
+                window.location.href = "/login";
+            }
+            return Promise.reject(refreshError);
+        }
     },
 );
 
