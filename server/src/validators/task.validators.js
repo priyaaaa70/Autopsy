@@ -56,7 +56,10 @@ const updateTaskValidator = [
         .withMessage(priorityMessage),
     dueDateRule(),
     ...assigneesRules(),
-    body("status").optional().isIn(AvailableTaskStatus).withMessage(statusMessage),
+    body("status")
+        .optional()
+        .isIn(AvailableTaskStatus)
+        .withMessage(statusMessage),
 ];
 
 export { createTaskValidator, updateTaskStatusValidator, updateTaskValidator };
