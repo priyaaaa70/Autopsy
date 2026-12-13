@@ -230,28 +230,6 @@ const ProjectDetails = () => {
         }
     };
 
-    // Check if current user is admin
-    const isCurrentUserAdmin =
-        project?.members?.find(
-            (m) => m.user?._id === project?.owner || m.role === "admin",
-        )?.user?._id ===
-        project?.members?.find((m) => m.role === "admin")?.user?._id;
-
-    const getPriorityColor = (priority) => {
-        switch (priority) {
-            case "Critical":
-                return "text-red-400";
-            case "High":
-                return "text-orange-400";
-            case "Medium":
-                return "text-yellow-400";
-            case "Low":
-                return "text-green-400";
-            default:
-                return "text-gray-400";
-        }
-    };
-
     const getHealthColor = (score) => {
         if (score > 80) return "text-red-400";
         if (score > 50) return "text-yellow-400";
