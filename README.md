@@ -1,8 +1,17 @@
-# Autopsy 🔍
+<p align="center">
+  <img src="client/public/autopsy-mark.svg" alt="Autopsy logo" width="96" height="96">
+</p>
 
-**AI-first project management application that detects silent project failure.**
+<h1 align="center">Autopsy</h1>
 
-🌐 **Live app:** [autopsy-client-xi.vercel.app](https://autopsy-client-xi.vercel.app) · **API:** [autopsy-three.vercel.app](https://autopsy-three.vercel.app)
+<p align="center">
+  <strong>AI-first project management application that detects silent project failure.</strong>
+</p>
+
+<p align="center">
+  🌐 <strong>Live app:</strong> <a href="https://autopsy-client-xi.vercel.app">autopsy-client-xi.vercel.app</a>
+  · <strong>API:</strong> <a href="https://autopsy-three.vercel.app">autopsy-three.vercel.app</a>
+</p>
 
 ## 🎯 The Problem
 
@@ -306,39 +315,50 @@ The tests do not send real emails or call the LLM. Registration is tested for va
 
 ## 🤖 AI Development Experience (Code0)
 
-I used **Code0** during development, mainly to review, debug and test the code. For every change, the AI explained the problem first. Then the result was checked with tests, not taken on trust.
+I used **Code0** for most of the build. It is listed as co-author in the git history. I used it in three ways:
 
-1. **Code review of the whole repository.** Code0 checked the code against the assignment requirements and listed the issues.
-   - **How it helped:** it found bugs that were not visible in normal use. For example, request validation never ran on the project and task routes, because the `validate` middleware came before the validator arrays. It also found that the task status values were different in the model, the constants file and the validators.
-   - **Outcome:** a ranked list of the issues, which became the plan for the fixes below.
+- **Generate code** from my requirements.
+- **Review the code and find bugs.**
+- **Explain a problem and plan a design** before I wrote the code.
 
-2. **Validation and status values.** The fix moved the validators before `validate`. All status, priority, role and risk-type values now come from `utils/constants.js`. The validators now match what the React client sends (`memberEmail`, an empty `dueDate`, assignee IDs).
-   - **Verification:** the validators were run against the exact request bodies that the client forms send.
-   - **Outcome:**
-     - Status updates on overdue tasks no longer return 500. The cause was that `OVERDUE` was missing from the `RiskSignal` model.
-     - Completed tasks no longer get risk signals. The cause was a comparison of `"done"` with `"Done"`.
+| What I decided and did myself | What Code0 did |
+|---|---|
+| **The product idea:** a tool that finds projects that fail silently, not a tool that only shows task status. | Wrote the first version of the models, controllers, routes and React pages from my requirements. |
+| **The risk rules:** stagnation, fake progress, status flapping and overdue creep, and the re-check when risks are read. | Reviewed the whole repository and listed the bugs, ranked by how serious they are. |
+| **The deployment:** I set up MongoDB Atlas and the two Vercel projects, set the environment variables, and fixed the `bad auth` and CORS errors by reading the runtime logs. | Explained errors and compared designs before any code was written. |
 
-3. **A global error handler.** It added `middlewares/error.middleware.js`. Every error is now sent as JSON in the `ApiResponse` shape:
-   - Malformed JSON and invalid ObjectIds give 400.
-   - Mongoose validation errors give 400.
-   - Duplicate keys give 409.
-   - Production does not show the details of 500 errors.
+For every change, Code0 explained the problem first. A fix was accepted only after a test or a real request showed that it worked. It was not taken on trust.
 
-   It also removed the separate `try/catch` blocks in the controllers, which had sent raw error messages.
-   - **Verification:** real HTTP requests for each error type, in development mode and in production mode.
-   - **Outcome:** the client always receives a readable error message, not an HTML page from Express.
+1. **The first version of the app.** I gave the requirements and the four risk types. Code0 generated the Express API (auth, projects, tasks, risk signals, AI insights) and the React client (login, dashboard, projects, project board, risks, settings).
+   - **How it helped:** I got a full working version quickly, and I could spend my time on the rules and the review.
+   - **Outcome:** a first version that task 2 then checked.
 
-4. **Security fixes.** Before these fixes:
-   - Any logged-in user could read or resolve another project's risks.
-   - Any logged-in user could start LLM insight generation for any project.
-   - Any logged-in user could look up the email of any other user.
-   - A project admin could delete tasks in another project.
-
-   The fixes added a shared `getProjectForMember` check, scoped the task delete to the project in the URL, and removed child data when a task or project is deleted.
+2. **Code review and security fixes.** Code0 checked the whole repository against the assignment requirements and listed the issues.
+   - **How it helped:** it found problems that are not visible in normal use:
+     - Any logged-in user could read or resolve another project's risks.
+     - Any logged-in user could start LLM insight generation for any project.
+     - Any logged-in user could look up the email of any other user.
+     - A project admin could delete tasks in another project.
+   - **The fix:** a shared `getProjectForMember` check, task delete scoped to the project in the URL, and removal of child data when a task or project is deleted.
    - **Verification:** end-to-end requests with two users in separate projects, against a real MongoDB.
    - **Outcome:** users who are not members get 404, and the test suite covers each case.
 
-5. **The test suite.** It wrote the first 55 tests of the suite above.
+3. **Validation, status values and a global error handler.**
+   - **The bugs found:**
+     - Request validation never ran on the project and task routes, because the `validate` middleware came before the validator arrays.
+     - The status values were different in the model, the constants file and the validators.
+     - `OVERDUE` was missing from the `RiskSignal` model, so status updates on overdue tasks returned 500.
+     - Completed tasks got risk signals, because `"done"` was compared with `"Done"`.
+   - **The fix:** validators now run first. All status, priority, role and risk-type values come from `utils/constants.js`. A new `middlewares/error.middleware.js` sends every error as JSON in the `ApiResponse` shape: 400 for bad JSON, invalid ObjectIds and Mongoose validation errors, 409 for duplicate keys, and no details for 500 errors in production.
+   - **Verification:** the validators were run against the exact request bodies that the client forms send, and real HTTP requests were made for each error type.
+   - **Outcome:** the client always receives a readable error message, not an HTML page from Express.
+
+4. **Planning stagnation detection for serverless hosting.** Stagnation means that *nothing happened* to a task, so no task update can start the check. A background job does not work on Vercel. Code0 helped me compare the options. The design we chose re-checks a project when its risks are read, at most once per 5 minutes.
+   - **How it helped:** it explained the limits of serverless hosting, and it wrote the evaluator so that it is idempotent. A repeated check does not create duplicate risks. It also resolves risks automatically when the cause is gone.
+   - **Verification:** `tests/stagnation.test.js` covers parallel reads, stable severity, automatic resolution and dismissed risks.
+   - **Outcome:** stagnation is detected without a background job.
+
+5. **The test suite.** Code0 wrote the first 55 tests of the suite above.
    - **Verification:** the task tests were also run against the old code, from before the fixes. 6 of 15 tests failed there. So the tests detect the original bugs, and do not only pass on the new code.
    - **Outcome:** `npm test` checks the main workflows in about 7 seconds.
 
