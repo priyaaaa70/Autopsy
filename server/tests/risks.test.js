@@ -113,7 +113,7 @@ describe("project health", () => {
             .set(auth(alice.token));
         assert.equal(res.status, 200);
         assert.equal(res.body.data.activeSignals, 0);
-        assert.equal(res.body.data.projectHealthScore, 0);
+        assert.equal(res.body.data.riskScore, 0);
         assert.equal(res.body.data.insightMessage, "Project is healthy");
     });
 });

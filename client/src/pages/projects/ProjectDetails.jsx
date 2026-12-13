@@ -27,9 +27,11 @@ import {
 import { format } from "date-fns";
 import toast from "react-hot-toast";
 import Modal from "../../components/Modal";
+import { useAuth } from "../../context/useAuth";
 
 const ProjectDetails = () => {
     const { projectId } = useParams();
+    const { user } = useAuth();
     const navigate = useNavigate();
 
     const [project, setProject] = useState(null);
@@ -230,7 +232,24 @@ const ProjectDetails = () => {
         }
     };
 
-    const getHealthColor = (score) => {
+    // What the logged-in user may do in this project. The server enforces the
+    // same rules; this only hides controls that would be rejected.
+    //   admin:         everything
+    //   project_admin: manage tasks, add members, remove plain members
+    //   member:        view, and change task status
+    const myRole = project?.members?.find(
+        (m) => (m.user?._id || m.user) === user?._id,
+    )?.role;
+    const isAdmin = myRole === "admin";
+    const canManageTasks = isAdmin || myRole === "project_admin";
+    const canManageMember = (member) => {
+        const memberId = member.user?._id;
+        // Nobody can change themselves or the project owner
+        if (memberId === user?._id || memberId === project?.owner) return false;
+        return isAdmin || (canManageTasks && member.role === "member");
+    };
+
+    const getRiskScoreColor = (score) => {
         if (score > 80) return "text-red-400";
         if (score > 50) return "text-yellow-400";
         return "text-green-400";
@@ -275,6 +294,12 @@ const ProjectDetails = () => {
                 <div className="relative">
                     <button
                         onClick={() => setShowStatusMenu(!showStatusMenu)}
+                        disabled={!isAdmin}
+                        title={
+                            isAdmin
+                                ? undefined
+                                : "Only admins can change the project status"
+                        }
                         className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all border ${
                             project.status === "completed"
                                 ? "bg-green-500/20 text-green-400 border-green-500/30 hover:bg-green-500/30"
@@ -334,13 +359,15 @@ const ProjectDetails = () => {
                     )}
                 </div>
 
-                <Link
-                    to={`/projects/${projectId}/edit`}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-slate-700/50 hover:bg-slate-600/50 text-white rounded-xl transition-all border border-slate-600/50"
-                >
-                    <Edit className="w-4 h-4" />
-                    Edit
-                </Link>
+                {isAdmin && (
+                    <Link
+                        to={`/projects/${projectId}/edit`}
+                        className="flex items-center gap-2 px-4 py-2.5 bg-slate-700/50 hover:bg-slate-600/50 text-white rounded-xl transition-all border border-slate-600/50"
+                    >
+                        <Edit className="w-4 h-4" />
+                        Edit
+                    </Link>
+                )}
             </div>
 
             {/* Project Info */}
@@ -397,27 +424,27 @@ const ProjectDetails = () => {
                     <div className="flex items-center gap-3">
                         <div
                             className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                                projectHealth?.projectHealthScore > 50
+                                projectHealth?.riskScore > 50
                                     ? "bg-red-500/20"
                                     : "bg-green-500/20"
                             }`}
                         >
                             <AlertTriangle
-                                className={`w-5 h-5 ${getHealthColor(
-                                    projectHealth?.projectHealthScore || 0,
+                                className={`w-5 h-5 ${getRiskScoreColor(
+                                    projectHealth?.riskScore || 0,
                                 )}`}
                             />
                         </div>
                         <div>
                             <p className="text-slate-400 text-sm">
-                                Health Score
+                                Risk Score
                             </p>
                             <p
-                                className={`font-medium ${getHealthColor(
-                                    projectHealth?.projectHealthScore || 0,
+                                className={`font-medium ${getRiskScoreColor(
+                                    projectHealth?.riskScore || 0,
                                 )}`}
                             >
-                                {projectHealth?.projectHealthScore ?? "N/A"}%
+                                {projectHealth?.riskScore ?? "N/A"}%
                             </p>
                         </div>
                     </div>
@@ -461,23 +488,25 @@ const ProjectDetails = () => {
             {/* Task Board */}
             <div className="flex items-center justify-between">
                 <h2 className="text-xl font-semibold text-white">Tasks</h2>
-                <button
-                    onClick={() => {
-                        setEditingTask(null);
-                        setTaskForm({
-                            title: "",
-                            description: "",
-                            priority: "Medium",
-                            dueDate: "",
-                            assignees: [],
-                        });
-                        setShowTaskModal(true);
-                    }}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white rounded-xl transition-all shadow-lg shadow-blue-500/20"
-                >
-                    <Plus className="w-4 h-4" />
-                    Add Task
-                </button>
+                {canManageTasks && (
+                    <button
+                        onClick={() => {
+                            setEditingTask(null);
+                            setTaskForm({
+                                title: "",
+                                description: "",
+                                priority: "Medium",
+                                dueDate: "",
+                                assignees: [],
+                            });
+                            setShowTaskModal(true);
+                        }}
+                        className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white rounded-xl transition-all shadow-lg shadow-blue-500/20"
+                    >
+                        <Plus className="w-4 h-4" />
+                        Add Task
+                    </button>
+                )}
             </div>
 
             {/* Kanban Board */}
@@ -515,86 +544,92 @@ const ProjectDetails = () => {
                                         <h4 className="text-white font-medium">
                                             {task.title}
                                         </h4>
-                                        <div className="relative">
-                                            <button
-                                                onClick={() =>
-                                                    setOpenTaskMenu(
-                                                        openTaskMenu ===
-                                                            task._id
-                                                            ? null
-                                                            : task._id,
-                                                    )
-                                                }
-                                                className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-lg transition-all"
-                                            >
-                                                <MoreVertical className="w-4 h-4" />
-                                            </button>
-                                            {openTaskMenu === task._id && (
-                                                <>
-                                                    <div
-                                                        className="fixed inset-0 z-10"
-                                                        onClick={() =>
-                                                            setOpenTaskMenu(
-                                                                null,
-                                                            )
-                                                        }
-                                                    />
-                                                    <div className="absolute right-0 top-6 w-40 bg-slate-700/90 backdrop-blur-sm rounded-xl shadow-xl z-20 py-1 border border-slate-600/50">
-                                                        <button
-                                                            onClick={() => {
-                                                                setEditingTask(
-                                                                    task,
-                                                                );
-                                                                setTaskForm({
-                                                                    title: task.title,
-                                                                    description:
-                                                                        task.description ||
-                                                                        "",
-                                                                    priority:
-                                                                        task.priority,
-                                                                    dueDate:
-                                                                        task.dueDate?.split(
-                                                                            "T",
-                                                                        )[0] ||
-                                                                        "",
-                                                                    // getTasks populates assignees; the form and API work with IDs
-                                                                    assignees:
-                                                                        (
-                                                                            task.assignees ||
-                                                                            []
-                                                                        ).map(
-                                                                            (a) =>
-                                                                                a?._id ||
-                                                                                a,
-                                                                        ),
-                                                                });
-                                                                setShowTaskModal(
-                                                                    true,
-                                                                );
+                                        {canManageTasks && (
+                                            <div className="relative">
+                                                <button
+                                                    onClick={() =>
+                                                        setOpenTaskMenu(
+                                                            openTaskMenu ===
+                                                                task._id
+                                                                ? null
+                                                                : task._id,
+                                                        )
+                                                    }
+                                                    className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-lg transition-all"
+                                                >
+                                                    <MoreVertical className="w-4 h-4" />
+                                                </button>
+                                                {openTaskMenu === task._id && (
+                                                    <>
+                                                        <div
+                                                            className="fixed inset-0 z-10"
+                                                            onClick={() =>
                                                                 setOpenTaskMenu(
                                                                     null,
-                                                                );
-                                                            }}
-                                                            className="flex items-center gap-2 w-full px-3 py-2 text-slate-300 hover:bg-slate-600/50 transition-colors"
-                                                        >
-                                                            <Edit className="w-4 h-4" />
-                                                            Edit
-                                                        </button>
-                                                        <button
-                                                            onClick={() =>
-                                                                handleDeleteTask(
-                                                                    task._id,
                                                                 )
                                                             }
-                                                            className="flex items-center gap-2 w-full px-3 py-2 text-red-400 hover:bg-slate-600/50 transition-colors"
-                                                        >
-                                                            <Trash2 className="w-4 h-4" />
-                                                            Delete
-                                                        </button>
-                                                    </div>
-                                                </>
-                                            )}
-                                        </div>
+                                                        />
+                                                        <div className="absolute right-0 top-6 w-40 bg-slate-700/90 backdrop-blur-sm rounded-xl shadow-xl z-20 py-1 border border-slate-600/50">
+                                                            <button
+                                                                onClick={() => {
+                                                                    setEditingTask(
+                                                                        task,
+                                                                    );
+                                                                    setTaskForm(
+                                                                        {
+                                                                            title: task.title,
+                                                                            description:
+                                                                                task.description ||
+                                                                                "",
+                                                                            priority:
+                                                                                task.priority,
+                                                                            dueDate:
+                                                                                task.dueDate?.split(
+                                                                                    "T",
+                                                                                )[0] ||
+                                                                                "",
+                                                                            // getTasks populates assignees; the form and API work with IDs
+                                                                            assignees:
+                                                                                (
+                                                                                    task.assignees ||
+                                                                                    []
+                                                                                ).map(
+                                                                                    (
+                                                                                        a,
+                                                                                    ) =>
+                                                                                        a?._id ||
+                                                                                        a,
+                                                                                ),
+                                                                        },
+                                                                    );
+                                                                    setShowTaskModal(
+                                                                        true,
+                                                                    );
+                                                                    setOpenTaskMenu(
+                                                                        null,
+                                                                    );
+                                                                }}
+                                                                className="flex items-center gap-2 w-full px-3 py-2 text-slate-300 hover:bg-slate-600/50 transition-colors"
+                                                            >
+                                                                <Edit className="w-4 h-4" />
+                                                                Edit
+                                                            </button>
+                                                            <button
+                                                                onClick={() =>
+                                                                    handleDeleteTask(
+                                                                        task._id,
+                                                                    )
+                                                                }
+                                                                className="flex items-center gap-2 w-full px-3 py-2 text-red-400 hover:bg-slate-600/50 transition-colors"
+                                                            >
+                                                                <Trash2 className="w-4 h-4" />
+                                                                Delete
+                                                            </button>
+                                                        </div>
+                                                    </>
+                                                )}
+                                            </div>
+                                        )}
                                     </div>
 
                                     {task.description && (
@@ -744,13 +779,15 @@ const ProjectDetails = () => {
                         </div>
                         Team Members ({project.members?.length || 0})
                     </h2>
-                    <button
-                        onClick={() => setShowMemberModal(true)}
-                        className="flex items-center gap-2 px-4 py-2 bg-slate-700/50 hover:bg-slate-600/50 text-white text-sm rounded-xl transition-all border border-slate-600/50"
-                    >
-                        <Plus className="w-4 h-4" />
-                        Add Member
-                    </button>
+                    {canManageTasks && (
+                        <button
+                            onClick={() => setShowMemberModal(true)}
+                            className="flex items-center gap-2 px-4 py-2 bg-slate-700/50 hover:bg-slate-600/50 text-white text-sm rounded-xl transition-all border border-slate-600/50"
+                        >
+                            <Plus className="w-4 h-4" />
+                            Add Member
+                        </button>
+                    )}
                 </div>
 
                 <div className="divide-y divide-slate-700/50">
@@ -807,30 +844,27 @@ const ProjectDetails = () => {
                                 </span>
 
                                 {/* Action menu for admins - can't modify self or the owner */}
-                                {project.owner ===
-                                    project.members?.find(
-                                        (m) => m.role === "admin",
-                                    )?.user?._id &&
-                                    member.user?._id !== project.owner && (
-                                        <div className="relative">
-                                            <button
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    setOpenMemberMenu(
-                                                        openMemberMenu ===
-                                                            member.user?._id
-                                                            ? null
-                                                            : member.user?._id,
-                                                    );
-                                                }}
-                                                className="p-1.5 hover:bg-slate-600/50 rounded-lg transition-colors"
-                                            >
-                                                <MoreVertical className="w-4 h-4 text-slate-400" />
-                                            </button>
+                                {canManageMember(member) && (
+                                    <div className="relative">
+                                        <button
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setOpenMemberMenu(
+                                                    openMemberMenu ===
+                                                        member.user?._id
+                                                        ? null
+                                                        : member.user?._id,
+                                                );
+                                            }}
+                                            className="p-1.5 hover:bg-slate-600/50 rounded-lg transition-colors"
+                                        >
+                                            <MoreVertical className="w-4 h-4 text-slate-400" />
+                                        </button>
 
-                                            {openMemberMenu ===
-                                                member.user?._id && (
-                                                <div className="absolute right-0 top-8 z-20 bg-slate-800/95 backdrop-blur-xl border border-slate-700/50 rounded-xl shadow-lg py-1 min-w-[140px]">
+                                        {openMemberMenu ===
+                                            member.user?._id && (
+                                            <div className="absolute right-0 top-8 z-20 bg-slate-800/95 backdrop-blur-xl border border-slate-700/50 rounded-xl shadow-lg py-1 min-w-[140px]">
+                                                {isAdmin && (
                                                     <button
                                                         onClick={(e) => {
                                                             e.stopPropagation();
@@ -849,23 +883,23 @@ const ProjectDetails = () => {
                                                         <Shield className="w-4 h-4" />
                                                         Edit Role
                                                     </button>
-                                                    <button
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            handleRemoveMember(
-                                                                member.user
-                                                                    ?._id,
-                                                            );
-                                                        }}
-                                                        className="w-full px-3 py-2 text-left text-sm text-red-400 hover:bg-slate-700/50 flex items-center gap-2 transition-colors"
-                                                    >
-                                                        <Trash2 className="w-4 h-4" />
-                                                        Remove
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
+                                                )}
+                                                <button
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleRemoveMember(
+                                                            member.user?._id,
+                                                        );
+                                                    }}
+                                                    className="w-full px-3 py-2 text-left text-sm text-red-400 hover:bg-slate-700/50 flex items-center gap-2 transition-colors"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                    Remove
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
                             </div>
                         </div>
                     ))}

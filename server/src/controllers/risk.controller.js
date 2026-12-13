@@ -1,6 +1,7 @@
 import RiskSignal from "../models/RiskSignal.models.js";
 import Task from "../models/Task.models.js";
 import asyncHandler from "../utils/async-handler.js";
+import { RiskTypeEnum } from "../utils/constants.js";
 import { ApiResponse } from "../utils/api-response.js";
 import { ApiError } from "../utils/api-error.js";
 import { getProjectForMember } from "../utils/project-access.js";
@@ -132,46 +133,38 @@ export const getTopRiskTasks = asyncHandler(async (req, res) => {
     );
 });
 
+// Risk weight per signal type: types that more often mean real trouble count more
+const RISK_TYPE_WEIGHTS = {
+    [RiskTypeEnum.STAGNATION]: 1.2,
+    [RiskTypeEnum.FAKE_PROGRESS]: 1.5,
+    [RiskTypeEnum.STATUS_FLAPPING]: 1.0,
+    [RiskTypeEnum.OVERDUE]: 1.5,
+};
+
+// Overall project risk from 0 (no open risks) to 100 (severe).
+// Higher means worse: this is a risk score, not a health score.
 export const evaluateProjectRisk = asyncHandler(async (req, res) => {
     const { projectId } = req.params;
     await getProjectForMember(projectId, req.user._id);
     await refreshProjectRisks(projectId);
+
     const risks = await RiskSignal.find({ project: projectId });
-    if (!risks) {
-        return res
-            .status(404)
-            .json(
-                new ApiResponse(
-                    404,
-                    null,
-                    "No risk signals found for this project",
-                ),
-            );
-    }
-    const totalTasks = (await Task.countDocuments({ project: projectId })) || 1;
-    if (!totalTasks) {
-        return res
-            .status(404)
-            .json(
-                new ApiResponse(404, null, "No tasks found for this project"),
-            );
-    }
     const activeRisks = risks.filter((r) => r.status === "open");
-    const typeWeights = {
-        STAGNATION: 1.2,
-        FAKE_PROGRESS: 1.5,
-        STATUS_FLAPPING: 1.0,
-        OVERDUE: 1.5,
-    };
 
-    let rawScore = activeRisks.reduce((sum, r) => {
-        const weight = typeWeights[r.type] || 1;
-        return sum + r.severity * weight;
-    }, 0);
-
-    let normalizedScore = rawScore / totalTasks;
-
-    const projectHealthScore = Math.min(Math.round(normalizedScore * 20), 100);
+    // Spread over the number of tasks, so a big project with one problem
+    // scores lower than a small project with the same problem
+    const taskCount = Math.max(
+        1,
+        await Task.countDocuments({ project: projectId }),
+    );
+    const weightedSeverity = activeRisks.reduce(
+        (sum, r) => sum + r.severity * (RISK_TYPE_WEIGHTS[r.type] ?? 1),
+        0,
+    );
+    const riskScore = Math.min(
+        100,
+        Math.round((weightedSeverity / taskCount) * 20),
+    );
 
     const typeBreakdown = activeRisks.reduce((acc, r) => {
         acc[r.type] = (acc[r.type] || 0) + 1;
@@ -179,12 +172,12 @@ export const evaluateProjectRisk = asyncHandler(async (req, res) => {
     }, {});
 
     let insightMessage = "Project is healthy";
-    if (projectHealthScore > 80) {
+    if (riskScore > 80) {
         insightMessage = "High risk of silent project failure!";
-    } else if (projectHealthScore > 50) {
+    } else if (riskScore > 50) {
         insightMessage =
             "Project at moderate risk — monitor critical tasks closely.";
-    } else if (projectHealthScore > 30) {
+    } else if (riskScore > 30) {
         insightMessage = "Minor risks detected — minor attention recommended.";
     }
 
@@ -194,7 +187,7 @@ export const evaluateProjectRisk = asyncHandler(async (req, res) => {
             {
                 totalSignals: risks.length,
                 activeSignals: activeRisks.length,
-                projectHealthScore,
+                riskScore,
                 typeBreakdown,
                 insightMessage,
             },

@@ -24,6 +24,9 @@ const Risks = () => {
     const [topRiskTasks, setTopRiskTasks] = useState([]);
     const [riskTimeline, setRiskTimeline] = useState([]);
     const [loading, setLoading] = useState(true);
+    // Set when the project list fails to load, so the page does not
+    // wrongly say "No Projects"
+    const [loadError, setLoadError] = useState(null);
     const [loadingRisks, setLoadingRisks] = useState(false);
 
     const fetchRiskData = useCallback(async () => {
@@ -64,6 +67,7 @@ const Risks = () => {
     }, [selectedProject, fetchRiskData]);
 
     const fetchProjects = async () => {
+        setLoadError(null);
         try {
             const response = await projectsAPI.getAll();
             const projectList = response.data.data.projects || [];
@@ -72,7 +76,7 @@ const Risks = () => {
                 setSelectedProject(projectList[0]._id);
             }
         } catch (error) {
-            toast.error(
+            setLoadError(
                 error.response?.data?.message || "Failed to load projects",
             );
         } finally {
@@ -129,13 +133,13 @@ const Risks = () => {
         return "text-green-400";
     };
 
-    const getHealthColor = (score) => {
+    const getRiskScoreColor = (score) => {
         if (score > 80) return "text-red-400";
         if (score > 50) return "text-yellow-400";
         return "text-green-400";
     };
 
-    const getHealthBgColor = (score) => {
+    const getRiskScoreBgColor = (score) => {
         if (score > 80) return "bg-red-500";
         if (score > 50) return "bg-yellow-500";
         return "bg-green-500";
@@ -148,6 +152,28 @@ const Risks = () => {
         return (
             <div className="flex items-center justify-center h-64">
                 <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
+            </div>
+        );
+    }
+
+    if (loadError) {
+        return (
+            <div className="text-center py-16">
+                <AlertTriangle className="w-12 h-12 text-red-400 mx-auto mb-4" />
+                <h2 className="text-xl font-semibold text-white mb-2">
+                    Could not load projects
+                </h2>
+                <p className="text-slate-400 mb-4">{loadError}</p>
+                <button
+                    onClick={() => {
+                        setLoading(true);
+                        fetchProjects();
+                    }}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-700/50 hover:bg-slate-600/50 text-white rounded-xl transition-all border border-slate-600/50"
+                >
+                    <RefreshCw className="w-4 h-4" />
+                    Try again
+                </button>
             </div>
         );
     }
@@ -226,44 +252,44 @@ const Risks = () => {
                             <div className="flex items-center justify-between">
                                 <div>
                                     <p className="text-slate-400 text-sm">
-                                        Health Score
+                                        Risk Score
                                     </p>
                                     <p
-                                        className={`text-3xl font-bold mt-1 ${getHealthColor(
-                                            projectHealth?.projectHealthScore ||
+                                        className={`text-3xl font-bold mt-1 ${getRiskScoreColor(
+                                            projectHealth?.riskScore ||
                                                 0,
                                         )}`}
                                     >
-                                        {projectHealth?.projectHealthScore ??
+                                        {projectHealth?.riskScore ??
                                             "N/A"}
                                         %
                                     </p>
                                 </div>
                                 <div
                                     className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                                        projectHealth?.projectHealthScore > 50
+                                        projectHealth?.riskScore > 50
                                             ? "bg-red-500/20"
                                             : "bg-green-500/20"
                                     }`}
                                 >
                                     <TrendingUp
-                                        className={`w-6 h-6 ${getHealthColor(
-                                            projectHealth?.projectHealthScore ||
+                                        className={`w-6 h-6 ${getRiskScoreColor(
+                                            projectHealth?.riskScore ||
                                                 0,
                                         )}`}
                                     />
                                 </div>
                             </div>
-                            {projectHealth?.projectHealthScore !==
+                            {projectHealth?.riskScore !==
                                 undefined && (
                                 <div className="mt-4">
                                     <div className="w-full h-2 bg-slate-700/50 rounded-full overflow-hidden">
                                         <div
-                                            className={`h-full ${getHealthBgColor(
-                                                projectHealth.projectHealthScore,
+                                            className={`h-full ${getRiskScoreBgColor(
+                                                projectHealth.riskScore,
                                             )} transition-all`}
                                             style={{
-                                                width: `${projectHealth.projectHealthScore}%`,
+                                                width: `${projectHealth.riskScore}%`,
                                             }}
                                         />
                                     </div>
@@ -324,22 +350,22 @@ const Risks = () => {
                     {projectHealth?.insightMessage && (
                         <div
                             className={`rounded-xl p-4 border ${
-                                projectHealth.projectHealthScore > 80
+                                projectHealth.riskScore > 80
                                     ? "bg-red-500/10 border-red-500/30"
-                                    : projectHealth.projectHealthScore > 50
+                                    : projectHealth.riskScore > 50
                                       ? "bg-yellow-500/10 border-yellow-500/30"
                                       : "bg-green-500/10 border-green-500/30"
                             }`}
                         >
                             <div className="flex items-center gap-3">
                                 <AlertCircle
-                                    className={`w-5 h-5 ${getHealthColor(
-                                        projectHealth.projectHealthScore,
+                                    className={`w-5 h-5 ${getRiskScoreColor(
+                                        projectHealth.riskScore,
                                     )}`}
                                 />
                                 <p
-                                    className={`font-medium ${getHealthColor(
-                                        projectHealth.projectHealthScore,
+                                    className={`font-medium ${getRiskScoreColor(
+                                        projectHealth.riskScore,
                                     )}`}
                                 >
                                     {projectHealth.insightMessage}
