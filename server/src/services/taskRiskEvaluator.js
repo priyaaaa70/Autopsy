@@ -1,7 +1,11 @@
 import RiskSignal from "../models/RiskSignal.models.js";
 import Insight from "../models/Insight.models.js";
 import Task from "../models/Task.models.js";
-import { TaskStatusEnum } from "../utils/constants.js";
+import {
+    RiskTypeEnum,
+    TaskPriorityEnum,
+    TaskStatusEnum,
+} from "../utils/constants.js";
 
 export const evaluateTaskRisk = async (task) => {
     const now = new Date();
@@ -20,12 +24,12 @@ export const evaluateTaskRisk = async (task) => {
     if (task.status !== TaskStatusEnum.DONE && daysSinceUpdate > 3) {
         const existing = await RiskSignal.findOne({
             task: task._id,
-            type: "STAGNATION",
+            type: RiskTypeEnum.STAGNATION,
             status: "open",
         });
 
         if (!existing) {
-            let severity = task.priority === "Critical" ? 4 : 3;
+            let severity = task.priority === TaskPriorityEnum.CRITICAL ? 4 : 3;
             severity += Math.floor(daysSinceUpdate / 2);
             severity *= loadMultiplier;
             severity = Math.min(5, severity);
@@ -33,7 +37,7 @@ export const evaluateTaskRisk = async (task) => {
             await RiskSignal.create({
                 project: task.project,
                 task: task._id,
-                type: "STAGNATION",
+                type: RiskTypeEnum.STAGNATION,
                 severity,
                 message: `Task "${
                     task.title
@@ -47,19 +51,19 @@ export const evaluateTaskRisk = async (task) => {
     if (task.statusChanges >= 3) {
         const existing = await RiskSignal.findOne({
             task: task._id,
-            type: "STATUS_FLAPPING",
+            type: RiskTypeEnum.STATUS_FLAPPING,
             status: "open",
         });
 
         if (!existing) {
-            let severity = task.priority === "Critical" ? 5 : 4;
+            let severity = task.priority === TaskPriorityEnum.CRITICAL ? 5 : 4;
             severity *= loadMultiplier;
             severity = Math.min(5, severity);
 
             await RiskSignal.create({
                 project: task.project,
                 task: task._id,
-                type: "STATUS_FLAPPING",
+                type: RiskTypeEnum.STATUS_FLAPPING,
                 severity,
                 message: `Task "${task.title}" status changed too frequently (${task.statusChanges} times)`,
             });
@@ -75,7 +79,7 @@ export const evaluateTaskRisk = async (task) => {
     ) {
         const existing = await RiskSignal.findOne({
             task: task._id,
-            type: "OVERDUE",
+            type: RiskTypeEnum.OVERDUE,
             status: "open",
         });
 
@@ -86,7 +90,7 @@ export const evaluateTaskRisk = async (task) => {
             await RiskSignal.create({
                 project: task.project,
                 task: task._id,
-                type: "OVERDUE",
+                type: RiskTypeEnum.OVERDUE,
                 severity,
                 message: `Task "${
                     task.title
