@@ -55,7 +55,7 @@ A conventional task tracker shows what is happening. Autopsy shows what is going
   - React (Vite, Tailwind CSS)
 
   It must stay on this stack.
-- **LLM:** Llama 3.3 70B through the Groq API. It needs a Groq key and costs quota, so it is rate-limited.
+- **LLM:** GPT-OSS 120B through the Groq API. It needs a Groq key and costs quota, so it is rate-limited.
 - **How risks are checked:**
   - when a task changes;
   - when a project's risks are read, at most once every 5 minutes per project. The API runs on serverless hosting, so there are no background jobs.

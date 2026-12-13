@@ -32,7 +32,7 @@ Autopsy analyzes task patterns and behaviors to detect:
 - **🔄 Status Flapping** — Tasks bouncing between states, indicating confusion or scope issues
 - **⏰ Overdue Creep** — Deadlines slipping without acknowledgment
 
-When risks are detected, Autopsy uses LLM-powered analysis (Llama 3.3) to generate actionable insights — not just "Task X is late" but "Here's why this matters and what you should do about it."
+When risks are detected, Autopsy uses LLM-powered analysis (GPT-OSS 120B on Groq) to generate actionable insights — not just "Task X is late" but "Here's why this matters and what you should do about it."
 
 ## 🆚 Why Not Just Use Jira/Asana/Trello?
 
@@ -81,7 +81,7 @@ autopsy/
 
 ## 🏗️ Architecture
 
-Autopsy is a MERN application: a React single-page app talks to an Express REST API, which stores data in MongoDB and calls an LLM (Llama 3.3 on Groq) to explain project risks.
+Autopsy is a MERN application: a React single-page app talks to an Express REST API, which stores data in MongoDB and calls an LLM (GPT-OSS 120B on Groq) to explain project risks.
 
 ```mermaid
 flowchart LR
@@ -104,7 +104,7 @@ flowchart LR
     end
 
     DB[("MongoDB<br/>Mongoose")]
-    LLM["Groq API<br/>llama-3.3-70b-versatile"]
+    LLM["Groq API<br/>openai/gpt-oss-120b"]
     Mail["SMTP (Gmail)<br/>verification & reset emails"]
 
     Api -- "REST /api/*<br/>Bearer token + refresh cookie" --> MW
@@ -229,7 +229,7 @@ sequenceDiagram
     participant API as Express API
     participant Eval as Risk evaluator
     participant DB as MongoDB
-    participant LLM as Groq (Llama 3.3)
+    participant LLM as Groq (GPT-OSS 120B)
 
     UI->>API: PATCH task status / PUT task
     API->>DB: save task

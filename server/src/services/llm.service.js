@@ -12,7 +12,8 @@ export const generateProjectInsight = async ({ projectName, risks }) => {
     });
 
     const completion = await groq.chat.completions.create({
-        model: "llama-3.3-70b-versatile",
+        // Groq retires models; override with GROQ_MODEL without a code change.
+        model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
         messages: [{ role: "user", content: prompt }],
         temperature: 0.3,
     });

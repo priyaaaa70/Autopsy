@@ -7,7 +7,7 @@ Backend API for Autopsy - an AI-first project management tool that detects silen
 - **Node.js** - JavaScript runtime
 - **Express 5** - Web application framework
 - **MongoDB + Mongoose 9** - Database and ODM
-- **Groq SDK** - LLM integration (Llama 3.3 70B)
+- **Groq SDK** - LLM integration (GPT-OSS 120B)
 - **JWT (jsonwebtoken)** - Authentication
 - **bcrypt** - Password hashing
 - **Nodemailer + Mailgen** - Email service
@@ -222,7 +222,7 @@ Severity (1-5) is calculated based on:
 
 ## 🧠 LLM Integration
 
-The server uses Groq's Llama 3.3 70B model for generating insights:
+The server uses Groq's `openai/gpt-oss-120b` model (set `GROQ_MODEL` to change it) for generating insights:
 
 ```javascript
 // Example: Generate project insight
