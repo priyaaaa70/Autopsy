@@ -15,7 +15,6 @@
     "description": "AI-first project management app that detects silent project failure",
     "dependencies": {
         "bcrypt": "^6.0.0",
-        "bcryptjs": "^3.0.3",
         "cookie-parser": "^1.4.7",
         "cors": "^2.8.5",
         "dotenv": "^17.2.3",
@@ -25,7 +24,6 @@
         "groq-sdk": "^0.37.0",
         "jsonwebtoken": "^9.0.3",
         "mailgen": "^2.0.32",
-        "mongodb": "^7.0.0",
         "mongoose": "^9.1.2",
         "nodemailer": "^7.0.12"
     },

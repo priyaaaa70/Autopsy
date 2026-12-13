@@ -8,7 +8,6 @@ import { Toaster } from "react-hot-toast";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Layout from "./components/Layout";
-import "./App.css";
 
 // Auth Pages
 import Login from "./pages/auth/Login";
