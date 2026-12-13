@@ -1,0 +1,33 @@
+{
+    "name": "server",
+    "version": "1.0.0",
+    "main": "server.js",
+    "scripts": {
+        "dev": "nodemon src/server.js",
+        "start": "node src/server.js",
+        "clean": "npx prettier . --write"
+    },
+    "type": "module",
+    "keywords": [],
+    "author": "Priya Agrawal",
+    "license": "ISC",
+    "description": "AI-first project management app that detects silent project failure",
+    "dependencies": {
+        "bcrypt": "^6.0.0",
+        "bcryptjs": "^3.0.3",
+        "cors": "^2.8.5",
+        "dotenv": "^17.2.3",
+        "express": "^5.2.1",
+        "express-rate-limit": "^8.2.1",
+        "express-validator": "^7.3.1",
+        "groq-sdk": "^0.37.0",
+        "jsonwebtoken": "^9.0.3",
+        "mailgen": "^2.0.32",
+        "mongodb": "^7.0.0",
+        "mongoose": "^9.1.2",
+        "nodemailer": "^7.0.12"
+    },
+    "devDependencies": {
+        "nodemon": "^3.1.11"
+    }
+}
