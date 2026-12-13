@@ -17,16 +17,17 @@ Frontend application for Autopsy - an AI-first project management tool that dete
 
 ```
 client/
-├── public/                 # Static assets
+├── public/                 # Static assets (favicon)
 ├── src/
-│   ├── assets/            # Images, fonts, etc.
 │   ├── components/        # Reusable UI components
 │   │   ├── Layout.jsx     # Main app layout with sidebar
 │   │   ├── Modal.jsx      # Reusable modal component
 │   │   ├── ProtectedRoute.jsx  # Auth guard component
 │   │   └── Sidebar.jsx    # Navigation sidebar
 │   ├── context/
-│   │   └── AuthContext.jsx    # Authentication context provider
+│   │   ├── AuthContext.jsx    # AuthProvider component
+│   │   ├── auth-context.js    # The auth context object
+│   │   └── useAuth.js         # useAuth() hook
 │   ├── pages/
 │   │   ├── auth/          # Authentication pages
 │   │   │   ├── Login.jsx
@@ -44,7 +45,6 @@ client/
 │   ├── services/
 │   │   └── api.js         # API client configuration
 │   ├── App.jsx            # Main app component with routes
-│   ├── App.css            # App-specific styles
 │   ├── main.jsx           # Application entry point
 │   └── index.css          # Global styles
 ├── index.html             # HTML template
@@ -126,7 +126,6 @@ client/
 ## 🎨 Styling
 
 The application uses Tailwind CSS 4 with the Vite plugin for optimal performance. Custom styles can be added in:
-- `src/App.css` - App-specific styles
 - `src/index.css` - Global styles
 
 ## 🔧 Configuration

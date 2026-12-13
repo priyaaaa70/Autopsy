@@ -64,7 +64,7 @@ See individual README files for setup and technical details:
 
 ## 🧪 Testing
 
-The server has an API test suite: 89 tests in 8 files, built with Node's built-in test runner (`node:test`) and [Supertest](https://github.com/ladjs/supertest). The tests send real HTTP requests to the Express app. Each test file starts its own in-memory MongoDB ([mongodb-memory-server](https://github.com/typegoose/mongodb-memory-server)), so you do not need a database, a `.env` file or a Groq key.
+The server has an API test suite: 102 tests in 9 files, built with Node's built-in test runner (`node:test`) and [Supertest](https://github.com/ladjs/supertest). The tests send real HTTP requests to the Express app. Each test file starts its own in-memory MongoDB ([mongodb-memory-server](https://github.com/typegoose/mongodb-memory-server)), so you do not need a database, a `.env` file or a Groq key.
 
 ```bash
 cd server
@@ -83,7 +83,8 @@ npm test
 | `tests/projects.test.js` | Project CRUD, validation, member management (including no duplicate members), admin-only delete, cleanup of tasks and risks |
 | `tests/tasks.test.js` | Task CRUD, validation, permissions, clearing fields on update, status changes, `OVERDUE` and `STATUS_FLAPPING` risk rules, cross-project delete protection |
 | `tests/stagnation.test.js` | Stagnation detection when risks are read, parallel reads, stable severity, automatic resolution, dismissed risks |
-| `tests/risks.test.js` | Members-only access to risk and insight endpoints, resolving risks, the health score |
+| `tests/risks.test.js` | Members-only access to risk and insight endpoints, resolving risks, the risk score |
+| `tests/roles.test.js` | Admin / project admin / member permissions for tasks and members, protection of the project owner |
 
 The tests do not send real emails or call the LLM. Registration is tested for validation only, and the insight tests use projects whose result does not need Groq.
 

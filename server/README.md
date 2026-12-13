@@ -31,6 +31,7 @@ server/
 │   │   └── task.controller.js      # Task CRUD handlers
 │   ├── middlewares/
 │   │   ├── auth.middleware.js      # JWT verification
+│   │   ├── error.middleware.js     # 404 + global JSON error handler
 │   │   ├── rateLimit.middleware.js # Rate limiting
 │   │   └── validate.middleware.js  # Request validation
 │   ├── models/
@@ -47,8 +48,6 @@ server/
 │   │   ├── project.routes.js       # Project endpoints
 │   │   ├── risk.routes.js          # Risk endpoints
 │   │   └── task.routes.js          # Task endpoints
-│   ├── scripts/
-│   │   └── testModels.js           # Database testing script
 │   ├── services/
 │   │   ├── insight.service.js      # Insight business logic
 │   │   ├── llm.service.js          # LLM integration service
@@ -57,14 +56,27 @@ server/
 │   │   ├── api-error.js            # Custom error class
 │   │   ├── api-response.js         # Response formatter
 │   │   ├── async-handler.js        # Async error wrapper
-│   │   ├── constants.js            # App constants
-│   │   └── mail.js                 # Email utilities
+│   │   ├── auth-cookies.js         # Auth cookie settings
+│   │   ├── constants.js            # App constants (statuses, roles, risk types)
+│   │   ├── mail.js                 # Email utilities
+│   │   └── project-access.js       # Project membership check
 │   ├── validators/
 │   │   ├── project.validator.js    # Project validation rules
 │   │   ├── task.validators.js      # Task validation rules
 │   │   └── user-auth.js            # Auth validation rules
 │   ├── app.js                      # Express app setup
 │   └── server.js                   # Server entry point
+├── tests/                          # API tests (npm test)
+│   ├── helpers.js                  # In-memory MongoDB setup and seed helpers
+│   ├── auth.test.js                # Login, user lookup
+│   ├── errors.test.js              # Error responses, JWT middleware
+│   ├── projects.test.js            # Project CRUD and members
+│   ├── refresh.test.js             # Token refresh and logout
+│   ├── risks.test.js               # Risk and insight access, risk score
+│   ├── roles.test.js               # Role permissions, owner protection
+│   ├── security.test.js            # Enumeration, rate limits
+│   ├── stagnation.test.js          # Stagnation detection
+│   └── tasks.test.js               # Task CRUD and risk rules
 ├── vercel.json                     # Vercel deployment config
 └── package.json                    # Dependencies and scripts
 ```
