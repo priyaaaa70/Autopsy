@@ -104,7 +104,9 @@ describe("update project", () => {
     });
 
     it("does not let a plain member edit the project", async () => {
-        const project = await createProject(alice.user, { members: [bob.user] });
+        const project = await createProject(alice.user, {
+            members: [bob.user],
+        });
         const res = await api
             .put(`/api/projects/${project._id}/update-project`)
             .set(auth(bob.token))
@@ -145,7 +147,9 @@ describe("members", () => {
 
 describe("delete project", () => {
     it("only an admin can delete", async () => {
-        const project = await createProject(alice.user, { members: [bob.user] });
+        const project = await createProject(alice.user, {
+            members: [bob.user],
+        });
         const res = await api
             .delete(`/api/projects/${project._id}/delete-project`)
             .set(auth(bob.token));

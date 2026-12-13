@@ -79,7 +79,9 @@ describe("JWT middleware", () => {
 
     it("accepts a valid token", async () => {
         const { token } = await createUser("validtoken");
-        const res = await api.get("/api/projects/get-projects").set(auth(token));
+        const res = await api
+            .get("/api/projects/get-projects")
+            .set(auth(token));
         assert.equal(res.status, 200);
     });
 });
