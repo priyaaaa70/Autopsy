@@ -8,6 +8,10 @@ import cors from "cors";
 import { healthCheck } from "./controllers/healthCheck.controller.js";
 import { ApiResponse } from "./utils/api-response.js";
 import connectDB from "./config/db.js";
+import {
+    errorHandler,
+    notFoundHandler,
+} from "./middlewares/error.middleware.js";
 
 const app = express();
 
@@ -43,5 +47,9 @@ app.use("/api/insights", insightRouter);
 app.get("/", (req, res) => {
     res.status(200).json(new ApiResponse(200, {}, "Welcome to Autopsy!"));
 });
+
+// Must stay last: unmatched routes, then every error as JSON
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;

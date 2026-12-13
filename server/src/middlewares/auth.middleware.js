@@ -23,6 +23,8 @@ export const verifyJWT = asyncHandler(async (req, res, next) => {
         req.user = user;
         next();
     } catch (error) {
-        throw new ApiError(401, "Invalid Access Token: ", error);
+        if (error instanceof ApiError) throw error;
+        // jwt.verify failed: malformed, bad signature or expired
+        throw new ApiError(401, "Invalid or expired access token");
     }
 });
