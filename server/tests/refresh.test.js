@@ -36,7 +36,9 @@ const login = async () => {
 
 const refresh = (refreshToken) => {
     const req = api.post("/api/auth/refresh-token");
-    return refreshToken ? req.set("Cookie", `refreshToken=${refreshToken}`) : req;
+    return refreshToken
+        ? req.set("Cookie", `refreshToken=${refreshToken}`)
+        : req;
 };
 
 describe("login cookies", () => {
