@@ -5,7 +5,7 @@ import RiskSignal from "../models/RiskSignal.models.js";
 import Insight from "../models/Insight.models.js";
 import asyncHandler from "../utils/async-handler.js";
 import { ApiResponse } from "../utils/api-response.js";
-import { TaskStatusEnum, UserRolesEnum } from "../utils/constants.js";
+import { TaskManagerRoles, TaskStatusEnum } from "../utils/constants.js";
 
 export const createTask = asyncHandler(async (req, res) => {
     const { title, description, assignees, priority, dueDate } = req.body;
@@ -21,11 +21,11 @@ export const createTask = asyncHandler(async (req, res) => {
     const member = project.members.find(
         (m) => m.user.toString() === userId.toString(),
     );
-    if (!member || member.role !== UserRolesEnum.ADMIN) {
+    if (!member || !TaskManagerRoles.includes(member.role)) {
         return res
             .status(403)
             .json(
-                new ApiResponse(403, null, "Only admins can create tasks"),
+                new ApiResponse(403, null, "Only admins and project admins can create tasks"),
             );
     }
     const task = await Task.create({
@@ -182,11 +182,11 @@ export const updateTask = asyncHandler(async (req, res) => {
     const member = project.members.find(
         (m) => m.user.toString() === userId.toString(),
     );
-    if (!member || member.role !== UserRolesEnum.ADMIN) {
+    if (!member || !TaskManagerRoles.includes(member.role)) {
         return res
             .status(403)
             .json(
-                new ApiResponse(403, null, "Only admins can update tasks"),
+                new ApiResponse(403, null, "Only admins and project admins can update tasks"),
             );
     }
 
@@ -230,11 +230,11 @@ export const deleteTask = asyncHandler(async (req, res) => {
     const member = project.members.find(
         (m) => m.user.toString() === userId.toString(),
     );
-    if (!member || member.role !== UserRolesEnum.ADMIN) {
+    if (!member || !TaskManagerRoles.includes(member.role)) {
         return res
             .status(403)
             .json(
-                new ApiResponse(403, null, "Only admins can delete tasks"),
+                new ApiResponse(403, null, "Only admins and project admins can delete tasks"),
             );
     }
 

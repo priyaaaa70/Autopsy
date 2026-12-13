@@ -6,6 +6,13 @@ export const UserRolesEnum = {
 
 export const AvailableUserRole = Object.values(UserRolesEnum);
 
+// Roles that may create, edit and delete tasks and add members.
+// Editing or deleting the project and changing roles stay admin-only.
+export const TaskManagerRoles = [
+    UserRolesEnum.ADMIN,
+    UserRolesEnum.PROJECT_ADMIN,
+];
+
 // Single source of truth for task statuses. These values are stored in
 // MongoDB and used verbatim by the client, so change them together.
 export const TaskStatusEnum = {

@@ -5,7 +5,7 @@ import RiskSignal from "../models/RiskSignal.models.js";
 import Insight from "../models/Insight.models.js";
 import asyncHandler from "../utils/async-handler.js";
 import { ApiResponse } from "../utils/api-response.js";
-import { UserRolesEnum } from "../utils/constants.js";
+import { TaskManagerRoles, UserRolesEnum } from "../utils/constants.js";
 
 export const createProject = asyncHandler(async (req, res) => {
     const { name, description, deadline } = req.body;
@@ -167,10 +167,14 @@ export const addMember = asyncHandler(async (req, res) => {
 
     const memberId = member._id;
 
-    const adminOfProject = {
+    // Admins and project admins can add members (always as plain members)
+    const managerOfProject = {
         _id: projectId,
         members: {
-            $elemMatch: { user: req.user._id, role: UserRolesEnum.ADMIN },
+            $elemMatch: {
+                user: req.user._id,
+                role: { $in: TaskManagerRoles },
+            },
         },
     };
 
@@ -179,7 +183,7 @@ export const addMember = asyncHandler(async (req, res) => {
     // not prevent duplicates: each entry gets its own addedAt, so no two
     // entries are ever equal.)
     const project = await Project.findOneAndUpdate(
-        { ...adminOfProject, "members.user": { $ne: memberId } },
+        { ...managerOfProject, "members.user": { $ne: memberId } },
         {
             $push: {
                 members: { user: memberId, role: UserRolesEnum.MEMBER },
@@ -190,8 +194,8 @@ export const addMember = asyncHandler(async (req, res) => {
 
     if (!project) {
         // Nothing was updated: either the user is already a member, or the
-        // project does not exist / the requester is not its admin
-        if (await Project.exists(adminOfProject)) {
+        // project does not exist / the requester cannot add members
+        if (await Project.exists(managerOfProject)) {
             return res
                 .status(409)
                 .json(
@@ -247,6 +251,18 @@ export const updateMemberRole = asyncHandler(async (req, res) => {
                     403,
                     null,
                     "Only admins can change member roles",
+                ),
+            );
+    }
+
+    if (memberId === project.owner.toString()) {
+        return res
+            .status(403)
+            .json(
+                new ApiResponse(
+                    403,
+                    null,
+                    "The project owner's role cannot be changed",
                 ),
             );
     }
@@ -309,10 +325,40 @@ export const deleteMember = asyncHandler(async (req, res) => {
         (m) => m.user.toString() === req.user._id.toString(),
     );
 
-    if (!requester || requester.role !== UserRolesEnum.ADMIN) {
+    const target = project.members.find((m) => m.user.toString() === memberId);
+    if (!target) {
+        return res
+            .status(404)
+            .json(new ApiResponse(404, null, "Member not found"));
+    }
+
+    if (memberId === project.owner.toString()) {
         return res
             .status(403)
-            .json(new ApiResponse(403, null, "Only admins can remove members"));
+            .json(
+                new ApiResponse(
+                    403,
+                    null,
+                    "The project owner cannot be removed",
+                ),
+            );
+    }
+
+    // Admins can remove anyone; project admins only plain members
+    const canRemove =
+        requester?.role === UserRolesEnum.ADMIN ||
+        (requester?.role === UserRolesEnum.PROJECT_ADMIN &&
+            target.role === UserRolesEnum.MEMBER);
+    if (!canRemove) {
+        return res
+            .status(403)
+            .json(
+                new ApiResponse(
+                    403,
+                    null,
+                    "You do not have permission to remove this member",
+                ),
+            );
     }
 
     const updatedProject = await Project.findOneAndUpdate(
