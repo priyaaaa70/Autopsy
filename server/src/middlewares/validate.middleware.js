@@ -6,8 +6,10 @@ export const validate = (req, res, next) => {
     if (errors.isEmpty()) {
         return next();
     }
-    const extractedErrors = [];
-    errors.array().map((err) => extractedErrors.push({ [err.param]: err.msg }));
+    // express-validator v7 names the field `path` (v6 used `param`)
+    const extractedErrors = errors
+        .array()
+        .map((err) => ({ [err.path]: err.msg }));
 
     throw new ApiError(
         422,

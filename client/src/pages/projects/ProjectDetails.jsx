@@ -579,9 +579,16 @@ const ProjectDetails = () => {
                                                                             "T",
                                                                         )[0] ||
                                                                         "",
+                                                                    // getTasks populates assignees; the form and API work with IDs
                                                                     assignees:
-                                                                        task.assignees ||
-                                                                        [],
+                                                                        (
+                                                                            task.assignees ||
+                                                                            []
+                                                                        ).map(
+                                                                            (a) =>
+                                                                                a?._id ||
+                                                                                a,
+                                                                        ),
                                                                 });
                                                                 setShowTaskModal(
                                                                     true,

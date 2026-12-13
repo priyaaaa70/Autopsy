@@ -24,8 +24,8 @@ const router = express.Router();
 router.post(
     "/create-project",
     verifyJWT,
-    validate,
     createProjectValidator,
+    validate,
     createProject,
 );
 router.get("/get-projects", verifyJWT, getProjects);
@@ -33,8 +33,8 @@ router.get("/:projectId/get-project", verifyJWT, getProject);
 router.put(
     "/:projectId/update-project",
     verifyJWT,
-    validate,
     updateProjectValidator,
+    validate,
     updateProject,
 );
 router.delete("/:projectId/delete-project", verifyJWT, deleteProject);
@@ -42,21 +42,20 @@ router.get("/:projectId/get-members", verifyJWT, getMembers);
 router.post(
     "/:projectId/add-member",
     verifyJWT,
-    validate,
     addMemberValidator,
+    validate,
     addMember,
 );
 router.patch(
     "/:projectId/update-member-role/:memberId",
     verifyJWT,
-    validate,
     updateMemberValidator,
+    validate,
     updateMemberRole,
 );
 router.delete(
     "/:projectId/remove-member/:memberId",
     verifyJWT,
-    validate,
     deleteMember,
 );
 

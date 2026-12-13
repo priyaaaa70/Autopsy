@@ -1,25 +1,54 @@
 import { body } from "express-validator";
-import { AvailableUserRole, AvailableTaskStatus } from "../utils/constants.js";
+import {
+    AvailableUserRole,
+    AvailableProjectStatus,
+} from "../utils/constants.js";
 
 const createProjectValidator = [
-    body("name").notEmpty().withMessage("Project name is required"),
+    body("name").trim().notEmpty().withMessage("Project name is required"),
     body("description").optional().isString(),
-    body("deadline").optional().isISO8601().toDate(),
-    body("status").optional().isIn(AvailableTaskStatus),
+    // The Project model requires a deadline, so the API does too.
+    body("deadline")
+        .notEmpty()
+        .withMessage("Project deadline is required")
+        .bail()
+        .isISO8601()
+        .withMessage("Deadline must be a valid date")
+        .toDate(),
+    body("status")
+        .optional()
+        .isIn(AvailableProjectStatus)
+        .withMessage(
+            `Status must be one of: ${AvailableProjectStatus.join(", ")}`,
+        ),
 ];
 
 const updateProjectValidator = [
     body("name")
         .optional()
+        .trim()
         .notEmpty()
         .withMessage("Project name cannot be empty"),
     body("description").optional().isString(),
-    body("deadline").optional().isISO8601().toDate(),
-    body("status").optional().isIn(AvailableTaskStatus),
+    body("deadline")
+        .optional()
+        .isISO8601()
+        .withMessage("Deadline must be a valid date")
+        .toDate(),
+    body("status")
+        .optional()
+        .isIn(AvailableProjectStatus)
+        .withMessage(
+            `Status must be one of: ${AvailableProjectStatus.join(", ")}`,
+        ),
 ];
 
+// The client and controller both use `memberEmail`.
 const addMemberValidator = [
-    body("email").isEmail().withMessage("Valid email is required"),
+    body("memberEmail")
+        .trim()
+        .isEmail()
+        .withMessage("Valid member email is required"),
     body("role")
         .optional()
         .isIn(AvailableUserRole)

@@ -20,15 +20,15 @@ const router = express.Router();
 router.post(
     "/:id/create-task",
     verifyJWT,
-    validate,
     createTaskValidator,
+    validate,
     createTask,
 );
 router.patch(
     "/:id/:taskId/update-status",
     verifyJWT,
-    validate,
     updateTaskStatusValidator,
+    validate,
     updateTaskStatus,
 );
 router.get("/:id/get-tasks", verifyJWT, getTasks);
@@ -36,8 +36,8 @@ router.get("/:id/:taskId/get-task-details", verifyJWT, getTaskDetails);
 router.put(
     "/:id/:taskId/update-task",
     verifyJWT,
-    validate,
     updateTaskValidator,
+    validate,
     updateTask,
 );
 router.delete("/:id/:taskId/delete-task", verifyJWT, deleteTask);
