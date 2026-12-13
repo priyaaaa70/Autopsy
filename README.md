@@ -64,7 +64,7 @@ See individual README files for setup and technical details:
 
 ## 🧪 Testing
 
-The server has an API test suite: 55 tests in 5 files, built with Node's built-in test runner (`node:test`) and [Supertest](https://github.com/ladjs/supertest). The tests send real HTTP requests to the Express app. Each test file starts its own in-memory MongoDB ([mongodb-memory-server](https://github.com/typegoose/mongodb-memory-server)), so you do not need a database, a `.env` file or a Groq key.
+The server has an API test suite: 89 tests in 8 files, built with Node's built-in test runner (`node:test`) and [Supertest](https://github.com/ladjs/supertest). The tests send real HTTP requests to the Express app. Each test file starts its own in-memory MongoDB ([mongodb-memory-server](https://github.com/typegoose/mongodb-memory-server)), so you do not need a database, a `.env` file or a Groq key.
 
 ```bash
 cd server
@@ -78,8 +78,11 @@ npm test
 |------|----------------|
 | `tests/errors.test.js` | JSON error responses (400 / 401 / 404 / 422), invalid ObjectIds, the JWT middleware |
 | `tests/auth.test.js` | Login, current user, user lookup limited to project co-members |
-| `tests/projects.test.js` | Project CRUD, validation, member management, admin-only delete, cleanup of tasks and risks |
-| `tests/tasks.test.js` | Task CRUD, validation, permissions, status changes, `OVERDUE` and `STATUS_FLAPPING` risk rules, cross-project delete protection |
+| `tests/refresh.test.js` | Refresh cookie settings, token refresh, refresh-token rotation, logout |
+| `tests/security.test.js` | Same answer for unknown accounts and wrong passwords (login, forgot-password), rate limits on login, registration, password reset and reset emails |
+| `tests/projects.test.js` | Project CRUD, validation, member management (including no duplicate members), admin-only delete, cleanup of tasks and risks |
+| `tests/tasks.test.js` | Task CRUD, validation, permissions, clearing fields on update, status changes, `OVERDUE` and `STATUS_FLAPPING` risk rules, cross-project delete protection |
+| `tests/stagnation.test.js` | Stagnation detection when risks are read, parallel reads, stable severity, automatic resolution, dismissed risks |
 | `tests/risks.test.js` | Members-only access to risk and insight endpoints, resolving risks, the health score |
 
 The tests do not send real emails or call the LLM. Registration is tested for validation only, and the insight tests use projects whose result does not need Groq.
@@ -118,7 +121,7 @@ I used **Code0** during development, mainly to review, debug and test the code. 
    - **Verification:** end-to-end requests with two users in separate projects, against a real MongoDB.
    - **Outcome:** users who are not members get 404, and the test suite covers each case.
 
-5. **The test suite.** It wrote the 55 tests above.
+5. **The test suite.** It wrote the first 55 tests of the suite above.
    - **Verification:** the task tests were also run against the old code, from before the fixes. 6 of 15 tests failed there. So the tests detect the original bugs, and do not only pass on the new code.
    - **Outcome:** `npm test` checks the main workflows in about 7 seconds.
 
