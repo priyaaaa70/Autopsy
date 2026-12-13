@@ -10,10 +10,14 @@ import {
 } from "../utils/mail.js";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
+import bcrypt from "bcrypt";
 import {
     clearCookieOptions,
     tokenCookieOptions,
 } from "../utils/auth-cookies.js";
+
+// Compared against when a login email has no account (see loginUser)
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync("not-a-real-password", 10);
 
 const generateAccessAndRefreshToken = async (userID) => {
     try {
@@ -94,14 +98,17 @@ const loginUser = asyncHandler(async (req, res) => {
         throw new ApiError(400, "Email and Password are required", []);
     }
 
+    // One answer for "no such account" and "wrong password", so the login
+    // form cannot be used to find out which emails are registered. For an
+    // unknown email, still run a bcrypt comparison so both cases take about
+    // the same time.
     const user = await User.findOne({ email });
-    if (!user) {
-        throw new ApiError(401, "User does not exist", []);
-    }
+    const isPasswordValid = user
+        ? await user.isPasswordCorrect(password)
+        : await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
 
-    const isPasswordValid = await user.isPasswordCorrect(password);
-    if (!isPasswordValid) {
-        throw new ApiError(401, "Invalid password", []);
+    if (!user || !isPasswordValid) {
+        throw new ApiError(401, "Invalid email or password", []);
     }
 
     const { accessToken, refreshToken } = await generateAccessAndRefreshToken(
@@ -261,26 +268,33 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 const forgotPasswordRequest = asyncHandler(async (req, res) => {
     const { email } = req.body;
     const user = await User.findOne({ email });
-    if (!user) {
-        throw new ApiError(404, "User with this email does not exist", []);
+
+    // Only registered users get an email, but the response is the same
+    // either way, so this endpoint does not reveal which emails exist.
+    if (user) {
+        const { unHashedToken, hashedToken, tokenExpiry } =
+            user.generateTemporaryToken();
+
+        user.forgotPasswordToken = hashedToken;
+        user.forgotPasswordExpiry = tokenExpiry;
+        await user.save({ validateBeforeSave: false });
+
+        await sendEmail({
+            email: user.email,
+            subject: "Reset your password request",
+            mailgenContent: forgotPasswordMailgenContent(
+                user.username,
+                `${process.env.FRONTEND_URL}/reset-password/${unHashedToken}`,
+            ),
+        });
     }
-    const { unHashedToken, hashedToken, tokenExpiry } =
-        user.generateTemporaryToken();
 
-    user.forgotPasswordToken = hashedToken;
-    user.forgotPasswordExpiry = tokenExpiry;
-    await user.save({ validateBeforeSave: false });
-
-    await sendEmail({
-        email: user?.email,
-        subject: "Reset your password request",
-        mailgenContent: forgotPasswordMailgenContent(
-            user.username,
-            `${process.env.FRONTEND_URL}/reset-password/${unHashedToken}`,
-        ),
-    });
     res.status(200).json(
-        new ApiResponse(200, {}, "Password reset email sent successfully"),
+        new ApiResponse(
+            200,
+            {},
+            "If an account exists for this email, a password reset link has been sent",
+        ),
     );
 });
 
