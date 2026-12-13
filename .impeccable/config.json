@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "client/src/components/Sidebar.jsx"
+        ],
+        "createdAt": "2026-12-13T21:29:30.233Z",
+        "reason": "user pinned: reference image supplied with 'make the application UI like the picture' shows this lavender-violet gradient feature card in the sidebar"
+      }
+    ]
+  }
+}

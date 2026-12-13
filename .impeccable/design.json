@@ -1,0 +1,502 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T13:00:00Z",
+  "title": "Design System: Autopsy",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Lavender Canvas",
+        "canonical": "oklch(97.4% 0.009 299)",
+        "tonalRamp": [
+          "oklch(15% 0.004 299)",
+          "oklch(25% 0.006 299)",
+          "oklch(35% 0.007 299)",
+          "oklch(47% 0.008 299)",
+          "oklch(60% 0.009 299)",
+          "oklch(72% 0.007 299)",
+          "oklch(84% 0.006 299)",
+          "oklch(95% 0.004 299)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(25% 0.000 90)",
+          "oklch(35% 0.000 90)",
+          "oklch(47% 0.000 90)",
+          "oklch(60% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "subtle": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "canonical": "oklch(96.0% 0.014 300)",
+        "tonalRamp": [
+          "oklch(15% 0.006 300)",
+          "oklch(25% 0.008 300)",
+          "oklch(35% 0.010 300)",
+          "oklch(47% 0.012 300)",
+          "oklch(60% 0.013 300)",
+          "oklch(72% 0.010 300)",
+          "oklch(84% 0.008 300)",
+          "oklch(95% 0.006 300)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Lilac Hairline",
+        "canonical": "oklch(92.7% 0.022 300)",
+        "tonalRamp": [
+          "oklch(15% 0.010 300)",
+          "oklch(25% 0.013 300)",
+          "oklch(35% 0.016 300)",
+          "oklch(47% 0.020 300)",
+          "oklch(60% 0.021 300)",
+          "oklch(72% 0.017 300)",
+          "oklch(84% 0.013 300)",
+          "oklch(95% 0.010 300)"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Lilac Rule",
+        "canonical": "oklch(87.7% 0.034 299)",
+        "tonalRamp": [
+          "oklch(15% 0.015 299)",
+          "oklch(25% 0.020 299)",
+          "oklch(35% 0.024 299)",
+          "oklch(47% 0.030 299)",
+          "oklch(60% 0.031 299)",
+          "oklch(72% 0.026 299)",
+          "oklch(84% 0.020 299)",
+          "oklch(95% 0.015 299)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Aubergine Ink",
+        "canonical": "oklch(23.6% 0.036 293)",
+        "tonalRamp": [
+          "oklch(15% 0.016 293)",
+          "oklch(25% 0.021 293)",
+          "oklch(35% 0.026 293)",
+          "oklch(47% 0.032 293)",
+          "oklch(60% 0.034 293)",
+          "oklch(72% 0.028 293)",
+          "oklch(84% 0.022 293)",
+          "oklch(95% 0.016 293)"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Plum Grey",
+        "canonical": "oklch(39.0% 0.039 294)",
+        "tonalRamp": [
+          "oklch(15% 0.018 294)",
+          "oklch(25% 0.023 294)",
+          "oklch(35% 0.028 294)",
+          "oklch(47% 0.035 294)",
+          "oklch(60% 0.036 294)",
+          "oklch(72% 0.030 294)",
+          "oklch(84% 0.024 294)",
+          "oklch(95% 0.018 294)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Dusk Grey",
+        "canonical": "oklch(50.7% 0.040 294)",
+        "tonalRamp": [
+          "oklch(15% 0.018 294)",
+          "oklch(25% 0.023 294)",
+          "oklch(35% 0.029 294)",
+          "oklch(47% 0.035 294)",
+          "oklch(60% 0.037 294)",
+          "oklch(72% 0.030 294)",
+          "oklch(84% 0.024 294)",
+          "oklch(95% 0.018 294)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Autopsy Violet",
+        "canonical": "oklch(54.1% 0.247 293)",
+        "tonalRamp": [
+          "oklch(15% 0.091 293)",
+          "oklch(25% 0.118 293)",
+          "oklch(35% 0.145 293)",
+          "oklch(47% 0.178 293)",
+          "oklch(60% 0.186 293)",
+          "oklch(72% 0.154 293)",
+          "oklch(84% 0.121 293)",
+          "oklch(95% 0.091 293)"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Pressed Violet",
+        "canonical": "oklch(49.1% 0.241 293)",
+        "tonalRamp": [
+          "oklch(15% 0.091 293)",
+          "oklch(25% 0.118 293)",
+          "oklch(35% 0.145 293)",
+          "oklch(47% 0.178 293)",
+          "oklch(60% 0.186 293)",
+          "oklch(72% 0.154 293)",
+          "oklch(84% 0.121 293)",
+          "oklch(95% 0.091 293)"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Lavender Wash",
+        "canonical": "oklch(94.5% 0.029 299)",
+        "tonalRamp": [
+          "oklch(15% 0.013 299)",
+          "oklch(25% 0.017 299)",
+          "oklch(35% 0.021 299)",
+          "oklch(47% 0.026 299)",
+          "oklch(60% 0.027 299)",
+          "oklch(72% 0.022 299)",
+          "oklch(84% 0.017 299)",
+          "oklch(95% 0.013 299)"
+        ]
+      },
+      "accent-ink": {
+        "role": "primary",
+        "displayName": "Violet Ink",
+        "canonical": "oklch(43.2% 0.211 293)",
+        "tonalRamp": [
+          "oklch(15% 0.091 293)",
+          "oklch(25% 0.118 293)",
+          "oklch(35% 0.145 293)",
+          "oklch(47% 0.178 293)",
+          "oklch(60% 0.186 293)",
+          "oklch(72% 0.154 293)",
+          "oklch(84% 0.121 293)",
+          "oklch(95% 0.091 293)"
+        ]
+      },
+      "tile-lavender": {
+        "role": "secondary",
+        "displayName": "Lavender Tile",
+        "canonical": "oklch(94.7% 0.026 298)",
+        "tonalRamp": [
+          "oklch(15% 0.012 298)",
+          "oklch(25% 0.015 298)",
+          "oklch(35% 0.019 298)",
+          "oklch(47% 0.023 298)",
+          "oklch(60% 0.024 298)",
+          "oklch(72% 0.020 298)",
+          "oklch(84% 0.016 298)",
+          "oklch(95% 0.012 298)"
+        ]
+      },
+      "tile-mint": {
+        "role": "secondary",
+        "displayName": "Mint Tile",
+        "canonical": "oklch(96.3% 0.021 152)",
+        "tonalRamp": [
+          "oklch(15% 0.009 152)",
+          "oklch(25% 0.012 152)",
+          "oklch(35% 0.015 152)",
+          "oklch(47% 0.018 152)",
+          "oklch(60% 0.019 152)",
+          "oklch(72% 0.016 152)",
+          "oklch(84% 0.013 152)",
+          "oklch(95% 0.009 152)"
+        ]
+      },
+      "tile-peach": {
+        "role": "secondary",
+        "displayName": "Peach Tile",
+        "canonical": "oklch(95.8% 0.022 59)",
+        "tonalRamp": [
+          "oklch(15% 0.010 59)",
+          "oklch(25% 0.013 59)",
+          "oklch(35% 0.016 59)",
+          "oklch(47% 0.020 59)",
+          "oklch(60% 0.020 59)",
+          "oklch(72% 0.017 59)",
+          "oklch(84% 0.013 59)",
+          "oklch(95% 0.010 59)"
+        ]
+      },
+      "tile-sky": {
+        "role": "secondary",
+        "displayName": "Sky Tile",
+        "canonical": "oklch(95.3% 0.019 260)",
+        "tonalRamp": [
+          "oklch(15% 0.009 260)",
+          "oklch(25% 0.012 260)",
+          "oklch(35% 0.014 260)",
+          "oklch(47% 0.017 260)",
+          "oklch(60% 0.018 260)",
+          "oklch(72% 0.015 260)",
+          "oklch(84% 0.012 260)",
+          "oklch(95% 0.009 260)"
+        ]
+      },
+      "risk-stagnation": {
+        "role": "tertiary",
+        "displayName": "Stagnation Rose",
+        "canonical": "oklch(66.7% 0.190 10)",
+        "tonalRamp": [
+          "oklch(15% 0.086 10)",
+          "oklch(25% 0.112 10)",
+          "oklch(35% 0.138 10)",
+          "oklch(47% 0.169 10)",
+          "oklch(60% 0.177 10)",
+          "oklch(72% 0.146 10)",
+          "oklch(84% 0.115 10)",
+          "oklch(95% 0.086 10)"
+        ]
+      },
+      "risk-overdue": {
+        "role": "tertiary",
+        "displayName": "Overdue Amber",
+        "canonical": "oklch(76.9% 0.165 70)",
+        "tonalRamp": [
+          "oklch(15% 0.075 70)",
+          "oklch(25% 0.097 70)",
+          "oklch(35% 0.120 70)",
+          "oklch(47% 0.147 70)",
+          "oklch(60% 0.153 70)",
+          "oklch(72% 0.126 70)",
+          "oklch(84% 0.100 70)",
+          "oklch(95% 0.075 70)"
+        ]
+      },
+      "risk-flapping": {
+        "role": "tertiary",
+        "displayName": "Flapping Violet",
+        "canonical": "oklch(60.6% 0.219 293)",
+        "tonalRamp": [
+          "oklch(15% 0.091 293)",
+          "oklch(25% 0.118 293)",
+          "oklch(35% 0.145 293)",
+          "oklch(47% 0.178 293)",
+          "oklch(60% 0.186 293)",
+          "oklch(72% 0.154 293)",
+          "oklch(84% 0.121 293)",
+          "oklch(95% 0.091 293)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Dashboard greeting."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Dashboard card headings."
+      },
+      "stat": {
+        "displayName": "Stat",
+        "purpose": "Summary-tile totals and counts, tabular."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descriptions and empty states in ink-soft."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Links, pills, buttons, form labels."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Metadata and timestamps."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 2px rgb(76 29 149 / 0.04), 0 8px 24px -12px rgb(76 29 149 / 0.14)",
+        "purpose": "Resting cards, summary tiles, floating icon buttons."
+      },
+      {
+        "name": "raised",
+        "value": "0 2px 4px rgb(76 29 149 / 0.05), 0 18px 40px -16px rgb(76 29 149 / 0.25)",
+        "purpose": "Hover state of interactive cards; the Risk Monitor callout."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 3px rgb(124 58 237 / 0.15)",
+        "purpose": "Input focus halo, paired with a 2px violet ring at 30%."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Card hover lift and shadow, 0.3s."
+      },
+      {
+        "name": "colour-state",
+        "value": "150ms ease",
+        "purpose": "Colour transitions on buttons, nav items, links."
+      },
+      {
+        "name": "rail-collapse",
+        "value": "width 300ms",
+        "purpose": "Sidebar collapse."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Keep colour, shadow and spinner state changes; drop the card lift."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid violet action; one per view region.",
+      "html": "<button class=\"ds-btn-primary\">Create project</button>",
+      "css": ".ds-btn-primary { font-family: var(--font-sans, Manrope, ui-sans-serif, system-ui, sans-serif); background: var(--color-accent, #7c3aed); color: #fff; padding: 10px 20px; border: 0; border-radius: 12px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: background-color .15s; } .ds-btn-primary:hover { background: var(--color-accent-hover, #6d28d9); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-accent, #7c3aed); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: .6; cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Quiet mist button for cancel and secondary actions.",
+      "html": "<button class=\"ds-btn-secondary\">Cancel</button>",
+      "css": ".ds-btn-secondary { font-family: var(--font-sans, Manrope, ui-sans-serif, system-ui, sans-serif); background: var(--color-subtle, #f3f0fa); color: var(--color-ink, #1f1b2e); padding: 10px 16px; border: 1px solid var(--color-line, #e9e4f4); border-radius: 12px; font-size: 1rem; cursor: pointer; transition: background-color .15s; } .ds-btn-secondary:hover { background: var(--color-line, #e9e4f4); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-accent, #7c3aed); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Mist well with a violet focus ring and halo.",
+      "html": "<input class=\"ds-input\" placeholder=\"Project name\" />",
+      "css": ".ds-input { font-family: var(--font-sans, Manrope, ui-sans-serif, system-ui, sans-serif); width: 100%; background: var(--color-subtle, #f3f0fa); color: var(--color-ink, #1f1b2e); border: 1px solid var(--color-line, #e9e4f4); border-radius: 12px; padding: 12px 16px; font-size: 1rem; transition: border-color .15s, box-shadow .15s; } .ds-input::placeholder { color: var(--color-muted, #66617a); } .ds-input:focus { outline: none; border-color: #a78bfa; box-shadow: 0 0 0 2px rgb(139 92 246 / .3), 0 0 0 5px rgb(124 58 237 / .15); }"
+    },
+    {
+      "name": "Navigation Rail Item",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "16px pill; lavender fill when active, lavender wash on hover.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item is-active\" href=\"#\" aria-current=\"page\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/></svg>Dashboard</a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01\"/></svg>Risks</a></nav>",
+      "css": ".ds-nav { font-family: var(--font-sans, Manrope, ui-sans-serif, system-ui, sans-serif); display: flex; flex-direction: column; gap: 6px; width: 224px; padding: 8px; background: var(--color-canvas, #f7f5fc); } .ds-nav-item { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 16px; font-size: 1.05rem; font-weight: 500; color: var(--color-ink-soft, #464158); text-decoration: none; transition: background-color .15s, color .15s; } .ds-nav-item:hover { background: var(--color-accent-soft, #efe9fe); color: var(--color-ink, #1f1b2e); } .ds-nav-item.is-active { background: rgb(221 214 254 / .7); color: var(--color-ink, #1f1b2e); font-weight: 700; } .ds-nav-item:focus-visible { outline: 2px solid var(--color-accent, #7c3aed); outline-offset: 2px; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White 24px card with hairline border and violet-tinted shadow; lifts on hover when interactive.",
+      "html": "<article class=\"ds-card\"><h3>Project Risk Overview</h3><p>Risk score per project, highest first.</p></article>",
+      "css": ".ds-card { font-family: var(--font-sans, Manrope, ui-sans-serif, system-ui, sans-serif); background: var(--color-surface, #fff); border: 1px solid var(--color-line, #e9e4f4); border-radius: 24px; padding: 24px; box-shadow: var(--shadow-card, 0 1px 2px rgb(76 29 149 / .04), 0 8px 24px -12px rgb(76 29 149 / .14)); transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s cubic-bezier(.16,1,.3,1); } .ds-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-raised, 0 2px 4px rgb(76 29 149 / .05), 0 18px 40px -16px rgb(76 29 149 / .25)); } .ds-card h3 { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; color: var(--color-ink, #1f1b2e); } .ds-card p { margin: 4px 0 0; font-size: .875rem; color: var(--color-ink-soft, #464158); } @media (prefers-reduced-motion: reduce) { .ds-card, .ds-card:hover { transform: none; } }"
+    },
+    {
+      "name": "Summary Tile",
+      "kind": "custom",
+      "refersTo": "summary-tile",
+      "description": "Pastel tile with a line icon in its deeper hue and a tabular extrabold total.",
+      "html": "<div class=\"ds-tile\"><svg width=\"36\" height=\"36\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z\"/></svg><div><p class=\"ds-tile-num\">12</p><p class=\"ds-tile-label\">Open Projects</p></div></div>",
+      "css": ".ds-tile { font-family: var(--font-sans, Manrope, ui-sans-serif, system-ui, sans-serif); display: flex; align-items: center; gap: 16px; background: var(--color-tile-lavender, #efeafd); border-radius: 24px; padding: 24px 28px; box-shadow: var(--shadow-card, 0 1px 2px rgb(76 29 149 / .04), 0 8px 24px -12px rgb(76 29 149 / .14)); color: var(--color-accent, #7c3aed); width: max-content; } .ds-tile p { margin: 0; } .ds-tile-num { font-size: 1.875rem; font-weight: 800; line-height: 1; color: var(--color-ink, #1f1b2e); font-variant-numeric: tabular-nums; } .ds-tile-label { margin-top: 6px !important; color: var(--color-ink-soft, #464158); }"
+    },
+    {
+      "name": "Risk Level Pill",
+      "kind": "chip",
+      "description": "Score pill: 50-tint background, 700 text, per risk level.",
+      "html": "<span class=\"ds-pill ds-pill-high\">High risk</span> <span class=\"ds-pill ds-pill-moderate\">Moderate</span> <span class=\"ds-pill ds-pill-minor\">Minor</span> <span class=\"ds-pill ds-pill-healthy\">Healthy</span>",
+      "css": ".ds-pill { font-family: var(--font-sans, Manrope, ui-sans-serif, system-ui, sans-serif); display: inline-block; padding: 4px 10px; border-radius: 9999px; font-size: .75rem; font-weight: 600; } .ds-pill-high { background: #fef2f2; color: #b91c1c; } .ds-pill-moderate { background: #fff7ed; color: #c2410c; } .ds-pill-minor { background: #fffbeb; color: #b45309; } .ds-pill-healthy { background: #f0fdf4; color: #15803d; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Ward",
+    "overview": "Autopsy is a light, calm workspace for a product whose whole job is noticing what is going wrong. The ground is a faint lavender canvas, content sits on white cards with generous 24px corners and soft violet-tinted shadows, and borders are lilac hairlines. Chrome stays quiet: the violet accent is spent on primary actions, the selected navigation pill and links, and nowhere else. Colour volume is reserved for two jobs: pastel summary tiles that hold the headline totals, and risk states (rose, amber, violet, and a red-to-green level ladder) that tell the member what needs attention.\n\nThe world replaced an earlier dark slate-and-blue ops console. It deliberately rejects that look, and it rejects the generic grey SaaS admin too: neutrals are tinted toward violet (hue about 300) rather than grey, and headings are heavy Manrope rather than a neutral system face. Density is comfortable, not compact: one dashboard reads as a greeting, four totals, three side-by-side analysis cards, then a task board.",
+    "keyCharacteristics": [
+      "Lavender-white canvas (`canvas`) under white cards (`surface`), separated by hairline lilac borders (`line`).",
+      "One violet accent for action and selection; never decorative fills on chrome.",
+      "Pastel summary tiles (lavender, mint, peach, sky) carrying big tabular numbers and a coloured line icon.",
+      "Risk is the loudest colour on any screen.",
+      "Manrope everywhere; extrabold headings with tight tracking (-0.02em).",
+      "Soft, violet-tinted, offset shadows; corners from 12px (controls) to 24px (cards)."
+    ],
+    "rules": [
+      {
+        "name": "The Loud Risk Rule",
+        "body": "Saturated colour belongs to risk states. Chrome (sidebar, headers, card frames) stays in the lavender neutrals plus the one violet accent; if a non-risk element is the most saturated thing on screen, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tinted Neutral Rule",
+        "body": "Every neutral leans violet (hue about 300). No pure greys (`slate`, `gray`, `zinc`) for text, borders or fills.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink-Not-Accent Rule",
+        "body": "Violet text uses `accent-ink`; `accent` is a fill and icon colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Count Rule",
+        "body": "Any number that sits in a column or changes in place carries `.num` (tabular figures).",
+        "section": "typography"
+      },
+      {
+        "name": "The Weight-Not-Case Rule",
+        "body": "Hierarchy is weight and size. The build uses no uppercase labels and no tracked-out small caps; keep it that way.",
+        "section": "typography"
+      },
+      {
+        "name": "The Violet Shadow Rule",
+        "body": "Shadows are tinted violet and come only from the two tokens. Neutral grey drop shadows do not belong in this world.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use the `@theme` tokens (`canvas`, `surface`, `subtle`, `line`, `ink`, `ink-soft`, `muted`, `accent*`) for every role they name.",
+      "**Do** keep text at `muted` (#66617a) or darker; it is the lightest text that passes AA on white.",
+      "**Do** colour risk by type with `risk-stagnation`, `risk-overdue` and `risk-flapping`, and by level with the red/orange/amber/green 50-tint pill and 700 text.",
+      "**Do** give dashboard cards 24px corners, a 1px `line` border and the Card shadow.",
+      "**Do** mark counts and scores with tabular figures.",
+      "**Do** keep the global `:focus-visible` outline (2px `accent`, 2px offset) and the reduced-motion rule that keeps state changes and drops decorative movement."
+    ],
+    "donts": [
+      "**Don't** return to the dark slate or blue console palette, or to neutral greys (`slate`, `gray`) for text and borders.",
+      "**Don't** spend saturated colour on chrome; the violet accent is for actions, focus and selection.",
+      "**Don't** use Tailwind's default grey shadows (`shadow-lg`, `shadow-xl`, `shadow-2xl`); use `shadow-card` or `shadow-raised`.",
+      "**Don't** use the pastel tile colours as section or page backgrounds.",
+      "**Don't** set text below 0.75rem.",
+      "**Don't** add uppercase eyebrow labels above headings."
+    ]
+  }
+}
