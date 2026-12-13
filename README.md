@@ -2,6 +2,8 @@
 
 **AI-first project management application that detects silent project failure.**
 
+🌐 **Live app:** [autopsy-client-xi.vercel.app](https://autopsy-client-xi.vercel.app) · **API:** [autopsy-three.vercel.app](https://autopsy-three.vercel.app)
+
 ## 🎯 The Problem
 
 Most projects don't fail dramatically — they fail silently. Tasks sit untouched for days. Status updates become theater. Progress reports look great on paper while the project slowly dies. By the time anyone notices, it's too late.
