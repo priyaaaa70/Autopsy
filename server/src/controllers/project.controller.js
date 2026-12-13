@@ -1,5 +1,8 @@
 import Project from "../models/Project.models.js";
 import { User } from "../models/User.models.js";
+import Task from "../models/Task.models.js";
+import RiskSignal from "../models/RiskSignal.models.js";
+import Insight from "../models/Insight.models.js";
 import asyncHandler from "../utils/async-handler.js";
 import { ApiResponse } from "../utils/api-response.js";
 import { UserRolesEnum } from "../utils/constants.js";
@@ -26,80 +29,40 @@ export const createProject = asyncHandler(async (req, res) => {
 });
 
 export const getProjects = asyncHandler(async (req, res) => {
-    try {
-        const projects = await Project.find({
-            "members.user": req.user._id,
-        });
+    const projects = await Project.find({
+        "members.user": req.user._id,
+    });
 
-        res.status(200).json(
-            new ApiResponse(200, { projects }, "Projects fetched successfully"),
-        );
-    } catch (err) {
-        res.status(500).json(new ApiResponse(500, null, err.message));
-    }
+    res.status(200).json(
+        new ApiResponse(200, { projects }, "Projects fetched successfully"),
+    );
 });
 
 export const getProject = asyncHandler(async (req, res) => {
-    try {
-        const { projectId } = req.params;
+    const { projectId } = req.params;
 
-        const project = await Project.findOne({
-            _id: projectId,
-            "members.user": req.user._id,
-        }).populate("members.user", "username email fullName avatar");
+    const project = await Project.findOne({
+        _id: projectId,
+        "members.user": req.user._id,
+    }).populate("members.user", "username email fullName avatar");
 
-        if (!project) {
-            return res
-                .status(404)
-                .json(new ApiResponse(404, null, "Project not found"));
-        }
-
-        res.status(200).json(
-            new ApiResponse(200, project, "Project fetched successfully"),
-        );
-    } catch (err) {
-        res.status(500).json(new ApiResponse(500, null, err.message));
+    if (!project) {
+        return res
+            .status(404)
+            .json(new ApiResponse(404, null, "Project not found"));
     }
+
+    res.status(200).json(
+        new ApiResponse(200, project, "Project fetched successfully"),
+    );
 });
 
 export const updateProject = asyncHandler(async (req, res) => {
-    try {
-        const { projectId } = req.params;
-        const { name, description, deadline, status } = req.body;
+    const { projectId } = req.params;
+    const { name, description, deadline, status } = req.body;
 
-        const project = await Project.findOneAndUpdate(
-            {
-                _id: projectId,
-                members: {
-                    $elemMatch: {
-                        user: req.user._id,
-                        role: { $in: [UserRolesEnum.ADMIN, "editor"] },
-                    },
-                },
-            },
-            { name, description, deadline, status },
-            { new: true },
-        );
-
-        if (!project) {
-            return res
-                .status(404)
-                .json(new ApiResponse(404, null, "Project not found"));
-        }
-
-        res.status(200).json(
-            new ApiResponse(200, project, "Project updated successfully"),
-        );
-    } catch (err) {
-        res.status(500).json(new ApiResponse(500, null, err.message));
-    }
-});
-
-export const deleteProject = asyncHandler(async (req, res) => {
-    try {
-        const { projectId } = req.params;
-
-        const project = await Project.findOneAndDelete({
+    const project = await Project.findOneAndUpdate(
+        {
             _id: projectId,
             members: {
                 $elemMatch: {
@@ -107,110 +70,133 @@ export const deleteProject = asyncHandler(async (req, res) => {
                     role: UserRolesEnum.ADMIN,
                 },
             },
-        });
+        },
+        { name, description, deadline, status },
+        { new: true },
+    );
 
-        if (!project) {
-            return res
-                .status(403)
-                .json(
-                    new ApiResponse(
-                        403,
-                        null,
-                        "Only admins can delete this project",
-                    ),
-                );
-        }
-
-        res.status(200).json(
-            new ApiResponse(200, null, "Project deleted successfully"),
-        );
-    } catch (err) {
-        res.status(500).json(new ApiResponse(500, null, err.message));
+    if (!project) {
+        return res
+            .status(404)
+            .json(new ApiResponse(404, null, "Project not found"));
     }
+
+    res.status(200).json(
+        new ApiResponse(200, project, "Project updated successfully"),
+    );
+});
+
+export const deleteProject = asyncHandler(async (req, res) => {
+    const { projectId } = req.params;
+
+    const project = await Project.findOneAndDelete({
+        _id: projectId,
+        members: {
+            $elemMatch: {
+                user: req.user._id,
+                role: UserRolesEnum.ADMIN,
+            },
+        },
+    });
+
+    if (!project) {
+        return res
+            .status(403)
+            .json(
+                new ApiResponse(
+                    403,
+                    null,
+                    "Only admins can delete this project",
+                ),
+            );
+    }
+
+    // Remove everything that belonged to the project
+    await Promise.all([
+        Task.deleteMany({ project: project._id }),
+        RiskSignal.deleteMany({ project: project._id }),
+        Insight.deleteOne({ project: project._id }),
+    ]);
+
+    res.status(200).json(
+        new ApiResponse(200, null, "Project deleted successfully"),
+    );
 });
 
 export const getMembers = asyncHandler(async (req, res) => {
-    try {
-        const { projectId } = req.params;
+    const { projectId } = req.params;
 
-        const project = await Project.findOne({
-            _id: projectId,
-            "members.user": req.user._id,
-        }).populate("members.user", "username email fullName avatar");
+    const project = await Project.findOne({
+        _id: projectId,
+        "members.user": req.user._id,
+    }).populate("members.user", "username email fullName avatar");
 
-        if (!project) {
-            return res
-                .status(404)
-                .json(new ApiResponse(404, null, "Project not found"));
-        }
-
-        res.status(200).json(
-            new ApiResponse(
-                200,
-                { members: project.members },
-                "Members fetched successfully",
-            ),
-        );
-    } catch (err) {
-        res.status(500).json(new ApiResponse(500, null, err.message));
+    if (!project) {
+        return res
+            .status(404)
+            .json(new ApiResponse(404, null, "Project not found"));
     }
+
+    res.status(200).json(
+        new ApiResponse(
+            200,
+            { members: project.members },
+            "Members fetched successfully",
+        ),
+    );
 });
 
 export const addMember = asyncHandler(async (req, res) => {
-    try {
-        const { projectId } = req.params;
-        let { memberEmail } = req.body;
-        memberEmail = memberEmail?.trim().toLowerCase();
+    const { projectId } = req.params;
+    let { memberEmail } = req.body;
+    memberEmail = memberEmail?.trim().toLowerCase();
 
-        if (!memberEmail) {
-            return res
-                .status(400)
-                .json(new ApiResponse(400, null, "Member email is required"));
-        }
-
-        const member = await User.findOne({ email: memberEmail });
-
-        if (!member) {
-            return res
-                .status(404)
-                .json(new ApiResponse(404, null, "User not found"));
-        }
-
-        const memberId = member._id;
-
-        const project = await Project.findOneAndUpdate(
-            {
-                _id: projectId,
-                members: {
-                    $elemMatch: {
-                        user: req.user._id,
-                        role: UserRolesEnum.ADMIN,
-                    },
-                },
-            },
-            {
-                $addToSet: {
-                    members: {
-                        user: memberId,
-                        role: UserRolesEnum.MEMBER,
-                    },
-                },
-            },
-            { new: true },
-        );
-
-        if (!project) {
-            return res
-                .status(404)
-                .json(new ApiResponse(404, null, "Project not found"));
-        }
-
-        res.status(200).json(
-            new ApiResponse(200, project, "Member added successfully"),
-        );
-    } catch (err) {
-        res.status(500).json(new ApiResponse(500, null, err.message));
+    if (!memberEmail) {
+        return res
+            .status(400)
+            .json(new ApiResponse(400, null, "Member email is required"));
     }
+
+    const member = await User.findOne({ email: memberEmail });
+
+    if (!member) {
+        return res
+            .status(404)
+            .json(new ApiResponse(404, null, "User not found"));
+    }
+
+    const memberId = member._id;
+
+    const project = await Project.findOneAndUpdate(
+        {
+            _id: projectId,
+            members: {
+                $elemMatch: {
+                    user: req.user._id,
+                    role: UserRolesEnum.ADMIN,
+                },
+            },
+        },
+        {
+            $addToSet: {
+                members: {
+                    user: memberId,
+                    role: UserRolesEnum.MEMBER,
+                },
+            },
+        },
+        { new: true },
+    );
+
+    if (!project) {
+        return res
+            .status(404)
+            .json(new ApiResponse(404, null, "Project not found"));
+    }
+
+    res.status(200).json(
+        new ApiResponse(200, project, "Member added successfully"),
+    );
 });
 
 export const updateMemberRole = asyncHandler(async (req, res) => {
