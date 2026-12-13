@@ -16,6 +16,13 @@ import {
 
 const app = express();
 
+// In production the API runs behind Vercel's proxy. Trusting one proxy hop
+// makes req.ip the real client IP; otherwise every request would share the
+// proxy's IP and one rate limit.
+if (process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+}
+
 app.use(async (req, res, next) => {
     try {
         await connectDB();
