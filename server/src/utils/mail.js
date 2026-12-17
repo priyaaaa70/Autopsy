@@ -11,7 +11,17 @@ const createTransporter = () => {
     });
 };
 
+// Tests never send real email: messages are collected here instead, and
+// setting `fail` makes the next send throw like a broken mail server.
+export const testMail = { outbox: [], fail: false };
+
 const sendEmail = async (options) => {
+    if (process.env.NODE_ENV === "test") {
+        if (testMail.fail) throw new Error("Mail server unavailable");
+        testMail.outbox.push(options);
+        return;
+    }
+
     const mailGenerator = new Mailgen({
         theme: "default",
         product: {

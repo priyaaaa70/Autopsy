@@ -56,9 +56,16 @@ router
         resetForgotPassword,
     );
 router.route("/current-user").get(verifyJWT, getCurrentUser);
+// Public: unverified users cannot log in. Takes the same { email } body as
+// forgot-password.
 router
     .route("/resend-verification-email")
-    .post(verifyJWT, emailLimiter, resendEmailVerification);
+    .post(
+        emailLimiter,
+        userForgotPasswordValidator(),
+        validate,
+        resendEmailVerification,
+    );
 router
     .route("/change-password")
     .post(

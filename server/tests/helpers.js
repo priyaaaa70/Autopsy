@@ -47,12 +47,14 @@ export const models = async () => ({
     RiskSignal: (await import("../src/models/RiskSignal.models.js")).default,
 });
 
-export const createUser = async (username) => {
+// Verified by default, because login requires it
+export const createUser = async (username, { verified = true } = {}) => {
     const { User } = await models();
     const user = await User.create({
         username,
         email: `${username}@test.local`,
         password: "Passw0rd!x",
+        isEmailVerified: verified,
     });
     return { user, token: user.generateAccessToken() };
 };

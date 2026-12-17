@@ -16,6 +16,9 @@ import {
     tokenCookieOptions,
 } from "../utils/auth-cookies.js";
 
+// Sent in `errors` so the client can offer to resend the verification email
+export const EMAIL_NOT_VERIFIED = "EMAIL_NOT_VERIFIED";
+
 // Compared against when a login email has no account (see loginUser)
 const DUMMY_PASSWORD_HASH = bcrypt.hashSync("not-a-real-password", 10);
 
@@ -33,6 +36,25 @@ const generateAccessAndRefreshToken = async (userID) => {
     } catch (err) {
         throw new ApiError(500, "Error generating tokens", [err.message]);
     }
+};
+
+// Stores a fresh verification token on the user and emails the link
+const sendVerificationEmail = async (user, req) => {
+    const { unHashedToken, hashedToken, tokenExpiry } =
+        user.generateTemporaryToken();
+
+    user.emailVerificationToken = hashedToken;
+    user.emailVerificationExpiry = tokenExpiry;
+    await user.save({ validateBeforeSave: false });
+
+    await sendEmail({
+        email: user.email,
+        subject: "Verify your email",
+        mailgenContent: emailVerificationMailgenContent(
+            user.username,
+            `${process.env.BACKEND_URL || `${req.protocol}://${req.get("host")}`}/api/auth/verify-email/${unHashedToken}`,
+        ),
+    });
 };
 
 const registerUser = asyncHandler(async (req, res) => {
@@ -57,21 +79,18 @@ const registerUser = asyncHandler(async (req, res) => {
         isEmailVerified: false,
     });
 
-    const { unHashedToken, hashedToken, tokenExpiry } =
-        user.generateTemporaryToken();
-
-    user.emailVerificationToken = hashedToken;
-    user.emailVerificationExpiry = tokenExpiry;
-    await user.save({ validateBeforeSave: false });
-
-    await sendEmail({
-        email: user?.email,
-        subject: "Verify your email",
-        mailgenContent: emailVerificationMailgenContent(
-            user.username,
-            `${process.env.BACKEND_URL || `${req.protocol}://${req.get("host")}`}/api/auth/verify-email/${unHashedToken}`,
-        ),
-    });
+    // Login needs a verified email, so an account whose email never went
+    // out would be stuck. Remove it so the user can simply register again.
+    try {
+        await sendVerificationEmail(user, req);
+    } catch {
+        await User.deleteOne({ _id: user._id });
+        throw new ApiError(
+            502,
+            "Could not send the verification email. Please try again.",
+            [],
+        );
+    }
 
     const createdUser = await User.findById(user._id).select(
         "-password -refreshToken -emailVerificationToken -emailVerificationExpiry",
@@ -109,6 +128,14 @@ const loginUser = asyncHandler(async (req, res) => {
 
     if (!user || !isPasswordValid) {
         throw new ApiError(401, "Invalid email or password", []);
+    }
+
+    // Checked after the password, so only the account's owner learns that
+    // the email is registered but unverified
+    if (!user.isEmailVerified) {
+        throw new ApiError(403, "Please verify your email before logging in", [
+            EMAIL_NOT_VERIFIED,
+        ]);
     }
 
     const { accessToken, refreshToken } = await generateAccessAndRefreshToken(
@@ -178,8 +205,12 @@ const verifyEmail = asyncHandler(async (req, res) => {
         emailVerificationExpiry: { $gt: Date.now() },
     });
 
+    // The link is opened from an email, so always land on the login page
+    // with the outcome instead of showing raw JSON
+    const loginURL = `${process.env.FRONTEND_URL || "http://localhost:5173"}/login`;
+
     if (!user) {
-        throw new ApiError(400, "Token is invalid or expired!", []);
+        return res.redirect(`${loginURL}?verified=invalid`);
     }
 
     user.isEmailVerified = true;
@@ -187,40 +218,25 @@ const verifyEmail = asyncHandler(async (req, res) => {
     user.emailVerificationExpiry = undefined;
     await user.save({ validateBeforeSave: false });
 
-    // Redirect to frontend settings page after successful verification
-    const frontendURL = process.env.FRONTEND_URL || "http://localhost:5173";
-    res.redirect(`${frontendURL}/settings?verified=true`);
+    res.redirect(`${loginURL}?verified=true`);
 });
 
+// Public, because an unverified user cannot log in. The answer is the same
+// for unknown, unverified and already verified emails, so it does not reveal
+// which emails are registered.
 const resendEmailVerification = asyncHandler(async (req, res) => {
-    const user = await User.findById(req.user?._id);
+    const user = await User.findOne({ email: req.body.email });
 
-    if (!user) {
-        throw new ApiError(404, "User not found", []);
+    if (user && !user.isEmailVerified) {
+        await sendVerificationEmail(user, req);
     }
 
-    if (user.isEmailVerified) {
-        throw new ApiError(409, "Email is already verified", []);
-    }
-
-    const { unHashedToken, hashedToken, tokenExpiry } =
-        user.generateTemporaryToken();
-
-    user.emailVerificationToken = hashedToken;
-    user.emailVerificationExpiry = tokenExpiry;
-
-    await user.save({ validateBeforeSave: false });
-
-    await sendEmail({
-        email: user?.email,
-        subject: "Verify your email",
-        mailgenContent: emailVerificationMailgenContent(
-            user.username,
-            `${process.env.BACKEND_URL || `${req.protocol}://${req.get("host")}`}/api/auth/verify-email/${unHashedToken}`,
-        ),
-    });
     res.status(200).json(
-        new ApiResponse(200, {}, "Verification email resent successfully"),
+        new ApiResponse(
+            200,
+            {},
+            "If this email needs verifying, a new verification link has been sent",
+        ),
     );
 });
 
@@ -238,7 +254,13 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
             process.env.REFRESH_TOKEN_SECRET,
         );
         const user = await User.findById(decodedRefreshToken?._id);
-        if (!user || user.refreshToken !== incomingRefreshToken) {
+        // Unverified users lose sessions they opened before login required
+        // verification
+        if (
+            !user ||
+            user.refreshToken !== incomingRefreshToken ||
+            !user.isEmailVerified
+        ) {
             throw new ApiError(401, "Invalid refresh token", []);
         }
         // Rotates the refresh token: the old one stops working from here on

@@ -100,7 +100,8 @@ export const authAPI = {
         api.post(`/auth/reset-forgot-password/${token}`, { newPassword }),
     changePassword: (oldPassword, newPassword) =>
         api.post("/auth/change-password", { oldPassword, newPassword }),
-    resendVerificationEmail: () => api.post("/auth/resend-verification-email"),
+    resendVerificationEmail: (email) =>
+        api.post("/auth/resend-verification-email", { email }),
     getUserById: (userId) => api.get(`/auth/user/${userId}`),
     getUsersByIds: (userIds) => api.post("/auth/users", { userIds }),
 };

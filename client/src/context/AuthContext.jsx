@@ -38,6 +38,10 @@ export const AuthProvider = ({ children }) => {
             toast.success("Logged in successfully!");
             return { success: true };
         } catch (error) {
+            // Right password, unverified email: the login page offers a resend
+            if (error.response?.data?.errors?.includes("EMAIL_NOT_VERIFIED")) {
+                return { success: false, needsVerification: true };
+            }
             const message = error.response?.data?.message || "Login failed";
             toast.error(message);
             return { success: false, error: message };
@@ -48,7 +52,7 @@ export const AuthProvider = ({ children }) => {
         try {
             const response = await authAPI.register(userData);
             toast.success(
-                "Registration successful! Please check your email to verify your account.",
+                "Account created! Check your email and verify it before logging in.",
             );
             return { success: true, data: response.data };
         } catch (error) {
@@ -110,9 +114,9 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
-    const resendVerificationEmail = async () => {
+    const resendVerificationEmail = async (email) => {
         try {
-            await authAPI.resendVerificationEmail();
+            await authAPI.resendVerificationEmail(email);
             toast.success("Verification email sent! Please check your inbox.");
             return { success: true };
         } catch (error) {

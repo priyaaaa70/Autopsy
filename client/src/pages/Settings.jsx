@@ -1,28 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useAuth } from "../context/useAuth";
-import { User, Lock, Loader2, Save, Mail } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
+import { User, Lock, Loader2, Save } from "lucide-react";
 import toast from "react-hot-toast";
 
 const Settings = () => {
-    const { user, changePassword, resendVerificationEmail, checkAuth } =
-        useAuth();
-    const [searchParams, setSearchParams] = useSearchParams();
+    const { user, changePassword } = useAuth();
     const [passwordForm, setPasswordForm] = useState({
         oldPassword: "",
         newPassword: "",
         confirmPassword: "",
     });
     const [loading, setLoading] = useState(false);
-    const [verifyLoading, setVerifyLoading] = useState(false);
-
-    useEffect(() => {
-        if (searchParams.get("verified") === "true") {
-            toast.success("Email verified successfully!");
-            checkAuth(); // Refresh user data
-            setSearchParams({}); // Clear the query param
-        }
-    }, [searchParams, setSearchParams, checkAuth]);
 
     const handlePasswordChange = (e) => {
         setPasswordForm({ ...passwordForm, [e.target.name]: e.target.value });
@@ -114,24 +102,6 @@ const Settings = () => {
                                     ? "✓ Verified"
                                     : "○ Not verified"}
                             </p>
-                            {!user?.isEmailVerified && (
-                                <button
-                                    onClick={async () => {
-                                        setVerifyLoading(true);
-                                        await resendVerificationEmail();
-                                        setVerifyLoading(false);
-                                    }}
-                                    disabled={verifyLoading}
-                                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-accent-soft hover:bg-violet-200 text-accent-ink rounded-lg transition-colors disabled:opacity-50"
-                                >
-                                    {verifyLoading ? (
-                                        <Loader2 className="w-3 h-3 animate-spin" />
-                                    ) : (
-                                        <Mail className="w-3 h-3" />
-                                    )}
-                                    Verify Email
-                                </button>
-                            )}
                         </div>
                     </div>
                     <div className="bg-subtle rounded-xl p-4">

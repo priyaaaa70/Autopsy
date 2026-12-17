@@ -266,8 +266,9 @@ sequenceDiagram
 - **Rotation:** each refresh issues a new refresh token, and the old one stops working.
 - **Expired access token:** the Axios interceptor gets a 401, refreshes the token *once* (requests that fail at the same moment share that one refresh), then retries the request.
 - **Logout:** clears both cookies and invalidates the refresh token on the server.
+- **Email verification:** login requires a verified email. Registration sends the link, and if that email cannot be sent the account is removed so the user can register again. Resending the link does not need a login.
 - **Protection:**
-  - Login and forgot-password give the same answer whether or not an account exists.
+  - Login, forgot-password and resend-verification give the same answer whether or not an account exists. Login reports an unverified email only after the password is correct.
   - The auth routes are rate limited.
   - Passwords are hashed with bcrypt.
 
@@ -289,7 +290,7 @@ See individual README files for setup and technical details:
 
 ## 🧪 Testing
 
-The server has an API test suite: 102 tests in 9 files, built with Node's built-in test runner (`node:test`) and [Supertest](https://github.com/ladjs/supertest). The tests send real HTTP requests to the Express app. Each test file starts its own in-memory MongoDB ([mongodb-memory-server](https://github.com/typegoose/mongodb-memory-server)), so you do not need a database, a `.env` file or a Groq key.
+The server has an API test suite: 111 tests in 10 files, built with Node's built-in test runner (`node:test`) and [Supertest](https://github.com/ladjs/supertest). The tests send real HTTP requests to the Express app. Each test file starts its own in-memory MongoDB ([mongodb-memory-server](https://github.com/typegoose/mongodb-memory-server)), so you do not need a database, a `.env` file or a Groq key.
 
 ```bash
 cd server
@@ -303,6 +304,7 @@ npm test
 |------|----------------|
 | `tests/errors.test.js` | JSON error responses (400 / 401 / 404 / 422), invalid ObjectIds, the JWT middleware |
 | `tests/auth.test.js` | Login, current user, user lookup limited to project co-members |
+| `tests/verification.test.js` | Login blocked until the email is verified, the verification link, no leftover account when the email fails, resending without a login, no refresh for unverified users |
 | `tests/refresh.test.js` | Refresh cookie settings, token refresh, refresh-token rotation, logout |
 | `tests/security.test.js` | Same answer for unknown accounts and wrong passwords (login, forgot-password), rate limits on login, registration, password reset and reset emails |
 | `tests/projects.test.js` | Project CRUD, validation, member management (including no duplicate members), admin-only delete, cleanup of tasks and risks |

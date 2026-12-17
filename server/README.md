@@ -155,7 +155,7 @@ The server will be running at `http://localhost:8000`
 | POST | `/api/auth/forgot-password` | Request password reset |
 | POST | `/api/auth/reset-forgot-password/:resetToken` | Reset password |
 | GET | `/api/auth/current-user` | Get current user (protected) |
-| POST | `/api/auth/resend-verification-email` | Resend verification email (protected) |
+| POST | `/api/auth/resend-verification-email` | Resend verification email (public, body `{ email }`) |
 | POST | `/api/auth/change-password` | Change password (protected) |
 | POST | `/api/auth/logout` | Logout user (protected) |
 | GET | `/api/auth/user/:userId` | Get user by ID (protected) |

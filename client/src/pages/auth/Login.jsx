@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import toast from "react-hot-toast";
 import { useAuth } from "../../context/useAuth";
 import { Mail, Lock, Loader2, Sparkles, ArrowRight } from "lucide-react";
 
@@ -9,11 +10,36 @@ const Login = () => {
         password: "",
     });
     const [loading, setLoading] = useState(false);
-    const { login } = useAuth();
+    // Set when the password was right but the email is not verified yet
+    const [needsVerification, setNeedsVerification] = useState(false);
+    const [resending, setResending] = useState(false);
+    const { login, resendVerificationEmail } = useAuth();
     const navigate = useNavigate();
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    // The verification link in the email redirects here with the outcome
+    useEffect(() => {
+        const verified = searchParams.get("verified");
+        if (!verified) return;
+        if (verified === "true") {
+            toast.success("Email verified! You can log in now.");
+        } else {
+            toast.error(
+                "This verification link is invalid or has expired. Log in to get a new one.",
+            );
+        }
+        setSearchParams({}, { replace: true });
+    }, [searchParams, setSearchParams]);
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
+        if (e.target.name === "email") setNeedsVerification(false);
+    };
+
+    const handleResend = async () => {
+        setResending(true);
+        await resendVerificationEmail(formData.email);
+        setResending(false);
     };
 
     const handleSubmit = async (e) => {
@@ -25,6 +51,7 @@ const Login = () => {
         if (result.success) {
             navigate("/dashboard");
         }
+        setNeedsVerification(Boolean(result.needsVerification));
 
         setLoading(false);
     };
@@ -154,6 +181,34 @@ const Login = () => {
                                 </div>
                             </div>
                         </div>
+
+                        {needsVerification && (
+                            <div
+                                role="alert"
+                                className="rounded-xl border border-violet-200 bg-accent-soft p-4 text-sm text-ink-soft"
+                            >
+                                <p className="font-semibold text-ink mb-1">
+                                    Verify your email to log in
+                                </p>
+                                <p className="mb-3">
+                                    We sent a link to {formData.email}. Open it,
+                                    then sign in again.
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={handleResend}
+                                    disabled={resending}
+                                    className="flex items-center gap-1.5 font-semibold text-accent-ink hover:text-accent disabled:opacity-50 transition-colors"
+                                >
+                                    {resending ? (
+                                        <Loader2 className="w-4 h-4 animate-spin" />
+                                    ) : (
+                                        <Mail className="w-4 h-4" />
+                                    )}
+                                    Resend verification email
+                                </button>
+                            </div>
+                        )}
 
                         <div className="flex justify-end">
                             <Link
