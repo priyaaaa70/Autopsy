@@ -276,6 +276,7 @@ sequenceDiagram
 
 - **API:** deployed as a Vercel serverless function (`server/vercel.json`). In production, Express trusts the proxy, so rate limits apply per real client IP. The auth cookies use `SameSite=None; Secure`, because the frontend runs on a different domain.
 - **Client:** a static Vite build (`npm run build` → `client/dist`). Any static host can serve it. Set `VITE_API_URL` to the API URL.
+- **Fresh data without WebSockets:** serverless functions cannot keep a connection open, so the client polls while the tab is visible (`client/src/hooks/usePolling.js`): the project page every 15 s, the Risk Monitor every 30 s, the Dashboard and Projects list every 60 s, and once more when the tab regains focus.
 
 ## 🚀 Getting Started
 

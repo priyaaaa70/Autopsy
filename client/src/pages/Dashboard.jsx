@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 import { projectsAPI, risksAPI, tasksAPI } from "../services/api";
+import { usePolling } from "../hooks/usePolling";
 
 // Same thresholds the API uses for its health message
 const riskLevel = (score) => {
@@ -141,9 +142,13 @@ const Dashboard = () => {
     const [error, setError] = useState(null);
     const [boardProjectId, setBoardProjectId] = useState("");
 
-    const load = useCallback(async () => {
-        setLoading(true);
-        setError(null);
+    // `background` is set by polling: keep the current view and any error
+    // message instead of showing the loading state
+    const load = useCallback(async ({ background = false } = {}) => {
+        if (!background) {
+            setLoading(true);
+            setError(null);
+        }
         try {
             const projects =
                 (await projectsAPI.getAll()).data.data.projects || [];
@@ -173,14 +178,21 @@ const Dashboard = () => {
                 }),
             );
             setData(details);
+            setError(null);
         } catch (err) {
-            setError(
-                err.response?.data?.message || "Could not load your projects",
-            );
+            if (!background) {
+                setError(
+                    err.response?.data?.message ||
+                        "Could not load your projects",
+                );
+            }
         } finally {
             setLoading(false);
         }
     }, []);
+
+    // Slower than the project page: each refresh costs 3 requests per project
+    usePolling(() => load({ background: true }), 60000);
 
     useEffect(() => {
         load();
@@ -320,7 +332,7 @@ const Dashboard = () => {
                     <p className="text-ink-soft">{error}</p>
                     <button
                         type="button"
-                        onClick={load}
+                        onClick={() => load()}
                         className="px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold transition-colors"
                     >
                         Try again

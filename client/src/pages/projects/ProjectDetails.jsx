@@ -1,4 +1,11 @@
-import { useState, useEffect, useCallback } from "react";
+import {
+    useState,
+    useEffect,
+    useCallback,
+    useRef,
+    lazy,
+    Suspense,
+} from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import {
     projectsAPI,
@@ -28,6 +35,11 @@ import { format } from "date-fns";
 import toast from "react-hot-toast";
 import Modal from "../../components/Modal";
 import { useAuth } from "../../context/useAuth";
+import { getMyRole } from "../../utils/projectRole";
+import { usePolling } from "../../hooks/usePolling";
+
+// The Markdown renderer is large, so it loads only once an insight is shown
+const InsightText = lazy(() => import("../../components/InsightText"));
 
 const ProjectDetails = () => {
     const { projectId } = useParams();
@@ -68,30 +80,50 @@ const ProjectDetails = () => {
         setShowUserInfoModal(true);
     };
 
-    const fetchProjectData = useCallback(async () => {
-        try {
-            const [projectRes, tasksRes, healthRes] = await Promise.all([
-                projectsAPI.getOne(projectId),
-                tasksAPI.getAll(projectId),
-                risksAPI.getProjectHealth(projectId).catch(() => null),
-            ]);
+    // Only the newest request may update the page, so a slow poll that
+    // started before your own change cannot overwrite it with old data
+    const latestRequest = useRef(0);
 
-            setProject(projectRes.data.data);
-            setTasks(tasksRes.data.data.tasks || []);
-            if (healthRes) {
-                setProjectHealth(healthRes.data.data);
+    // `background` is set by polling: no error toast for a network blip, but
+    // still leave if the project was deleted or you were removed from it
+    const fetchProjectData = useCallback(
+        async ({ background = false } = {}) => {
+            const requestId = ++latestRequest.current;
+            try {
+                const [projectRes, tasksRes, healthRes] = await Promise.all([
+                    projectsAPI.getOne(projectId),
+                    tasksAPI.getAll(projectId),
+                    risksAPI.getProjectHealth(projectId).catch(() => null),
+                ]);
+                if (requestId !== latestRequest.current) return;
+
+                setProject(projectRes.data.data);
+                setTasks(tasksRes.data.data.tasks || []);
+                if (healthRes) {
+                    setProjectHealth(healthRes.data.data);
+                }
+            } catch (err) {
+                if (requestId !== latestRequest.current) return;
+                const gone = [403, 404].includes(err.response?.status);
+                if (background && !gone) return;
+                toast.error(
+                    gone
+                        ? "This project is no longer available"
+                        : "Failed to load project",
+                );
+                navigate("/projects");
+            } finally {
+                setLoading(false);
             }
-        } catch {
-            toast.error("Failed to load project");
-            navigate("/projects");
-        } finally {
-            setLoading(false);
-        }
-    }, [projectId, navigate]);
+        },
+        [projectId, navigate],
+    );
 
     useEffect(() => {
         fetchProjectData();
     }, [fetchProjectData]);
+
+    usePolling(() => fetchProjectData({ background: true }), 15000);
 
     const fetchInsight = async () => {
         setLoadingInsight(true);
@@ -237,9 +269,7 @@ const ProjectDetails = () => {
     //   admin:         everything
     //   project_admin: manage tasks, add members, remove plain members
     //   member:        view, and change task status
-    const myRole = project?.members?.find(
-        (m) => (m.user?._id || m.user) === user?._id,
-    )?.role;
+    const myRole = getMyRole(project, user?._id);
     const isAdmin = myRole === "admin";
     const canManageTasks = isAdmin || myRole === "project_admin";
     const canManageMember = (member) => {
@@ -478,7 +508,15 @@ const ProjectDetails = () => {
                     </button>
                 </div>
                 {insight ? (
-                    <p className="text-ink-soft">{insight.insight}</p>
+                    <Suspense
+                        fallback={
+                            <p className="text-ink-soft whitespace-pre-line">
+                                {insight.insight}
+                            </p>
+                        }
+                    >
+                        <InsightText text={insight.insight} />
+                    </Suspense>
                 ) : (
                     <p className="text-muted">
                         Click "Generate" to get AI-powered insights about your

@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { projectsAPI } from "../../services/api";
+import { useAuth } from "../../context/useAuth";
+import { getMyRole } from "../../utils/projectRole";
+import { usePolling } from "../../hooks/usePolling";
 import {
     Plus,
     Search,
@@ -23,21 +26,26 @@ const Projects = () => {
     const [statusFilter, setStatusFilter] = useState("all");
     const [openMenu, setOpenMenu] = useState(null);
     const navigate = useNavigate();
+    const { user } = useAuth();
 
     useEffect(() => {
         fetchProjects();
     }, []);
 
-    const fetchProjects = async () => {
+    // `background` is set by polling: no error toast for a network blip
+    const fetchProjects = async ({ background = false } = {}) => {
         try {
             const response = await projectsAPI.getAll();
             setProjects(response.data.data.projects || []);
         } catch {
-            toast.error("Failed to fetch projects");
+            if (!background) toast.error("Failed to fetch projects");
         } finally {
             setLoading(false);
         }
     };
+
+    // Picks up projects you were added to, and renames or deletions
+    usePolling(() => fetchProjects({ background: true }), 60000);
 
     const handleDeleteProject = async (projectId) => {
         if (!confirm("Are you sure you want to delete this project?")) return;
@@ -186,63 +194,70 @@ const Projects = () => {
                                             </span>
                                         </div>
                                     </div>
-                                    <div className="relative">
-                                        <button
-                                            onClick={() =>
-                                                setOpenMenu(
+                                    {/* Edit and Delete are admin-only, so
+                                        the menu is hidden for other roles */}
+                                    {getMyRole(project, user?._id) ===
+                                        "admin" && (
+                                        <div className="relative">
+                                            <button
+                                                onClick={() =>
+                                                    setOpenMenu(
+                                                        openMenu === project._id
+                                                            ? null
+                                                            : project._id,
+                                                    )
+                                                }
+                                                aria-label={`Actions for ${project.name}`}
+                                                aria-haspopup="menu"
+                                                aria-expanded={
                                                     openMenu === project._id
-                                                        ? null
-                                                        : project._id,
-                                                )
-                                            }
-                                            aria-label={`Actions for ${project.name}`}
-                                            aria-haspopup="menu"
-                                            aria-expanded={
-                                                openMenu === project._id
-                                            }
-                                            className="p-2.5 sm:p-1.5 text-muted hover:text-ink hover:bg-subtle rounded-lg transition-colors"
-                                        >
-                                            <MoreVertical
-                                                className="w-5 h-5"
-                                                aria-hidden="true"
-                                            />
-                                        </button>
-                                        {openMenu === project._id && (
-                                            <>
-                                                <div
-                                                    className="fixed inset-0 z-10"
-                                                    onClick={() =>
-                                                        setOpenMenu(null)
-                                                    }
+                                                }
+                                                className="p-2.5 sm:p-1.5 text-muted hover:text-ink hover:bg-subtle rounded-lg transition-colors"
+                                            >
+                                                <MoreVertical
+                                                    className="w-5 h-5"
+                                                    aria-hidden="true"
                                                 />
-                                                <div className="absolute right-0 top-8 w-40 bg-subtle rounded-xl shadow-xl z-20 py-1 border border-line">
-                                                    <button
-                                                        onClick={() => {
-                                                            navigate(
-                                                                `/projects/${project._id}/edit`,
-                                                            );
-                                                            setOpenMenu(null);
-                                                        }}
-                                                        className="flex items-center gap-2 w-full px-3 py-2 text-ink-soft hover:bg-line hover:text-ink transition-colors"
-                                                    >
-                                                        <Edit className="w-4 h-4" />
-                                                        Edit
-                                                    </button>
-                                                    <button
+                                            </button>
+                                            {openMenu === project._id && (
+                                                <>
+                                                    <div
+                                                        className="fixed inset-0 z-10"
                                                         onClick={() =>
-                                                            handleDeleteProject(
-                                                                project._id,
-                                                            )
+                                                            setOpenMenu(null)
                                                         }
-                                                        className="flex items-center gap-2 w-full px-3 py-2 text-red-700 hover:bg-line transition-colors"
-                                                    >
-                                                        <Trash2 className="w-4 h-4" />
-                                                        Delete
-                                                    </button>
-                                                </div>
-                                            </>
-                                        )}
-                                    </div>
+                                                    />
+                                                    <div className="absolute right-0 top-8 w-40 bg-subtle rounded-xl shadow-xl z-20 py-1 border border-line">
+                                                        <button
+                                                            onClick={() => {
+                                                                navigate(
+                                                                    `/projects/${project._id}/edit`,
+                                                                );
+                                                                setOpenMenu(
+                                                                    null,
+                                                                );
+                                                            }}
+                                                            className="flex items-center gap-2 w-full px-3 py-2 text-ink-soft hover:bg-line hover:text-ink transition-colors"
+                                                        >
+                                                            <Edit className="w-4 h-4" />
+                                                            Edit
+                                                        </button>
+                                                        <button
+                                                            onClick={() =>
+                                                                handleDeleteProject(
+                                                                    project._id,
+                                                                )
+                                                            }
+                                                            className="flex items-center gap-2 w-full px-3 py-2 text-red-700 hover:bg-line transition-colors"
+                                                        >
+                                                            <Trash2 className="w-4 h-4" />
+                                                            Delete
+                                                        </button>
+                                                    </div>
+                                                </>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
 
                                 <p className="text-muted text-sm mb-4 line-clamp-2">

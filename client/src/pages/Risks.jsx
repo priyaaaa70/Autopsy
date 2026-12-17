@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { format, subDays } from "date-fns";
 import toast from "react-hot-toast";
+import { usePolling } from "../hooks/usePolling";
 
 const Risks = () => {
     const [projects, setProjects] = useState([]);
@@ -29,32 +30,41 @@ const Risks = () => {
     const [loadError, setLoadError] = useState(null);
     const [loadingRisks, setLoadingRisks] = useState(false);
 
-    const fetchRiskData = useCallback(async () => {
-        if (!selectedProject) return;
-        setLoadingRisks(true);
-        try {
-            const [risksRes, healthRes, topTasksRes, timelineRes] =
-                await Promise.all([
-                    risksAPI.getProjectRisks(selectedProject),
-                    risksAPI.getProjectHealth(selectedProject),
-                    risksAPI.getTopRiskTasks(selectedProject, 5),
-                    risksAPI.getTimeline(selectedProject, {
-                        from: subDays(new Date(), 30).toISOString(),
-                    }),
-                ]);
+    // `background` is set by polling: no spinner and no error toast
+    const fetchRiskData = useCallback(
+        async ({ background = false } = {}) => {
+            if (!selectedProject) return;
+            if (!background) setLoadingRisks(true);
+            try {
+                const [risksRes, healthRes, topTasksRes, timelineRes] =
+                    await Promise.all([
+                        risksAPI.getProjectRisks(selectedProject),
+                        risksAPI.getProjectHealth(selectedProject),
+                        risksAPI.getTopRiskTasks(selectedProject, 5),
+                        risksAPI.getTimeline(selectedProject, {
+                            from: subDays(new Date(), 30).toISOString(),
+                        }),
+                    ]);
 
-            setRisks(risksRes.data.data.risks || []);
-            setProjectHealth(healthRes.data.data);
-            setTopRiskTasks(topTasksRes.data.data.topTasks || []);
-            setRiskTimeline(timelineRes.data.data.timeline || []);
-        } catch (error) {
-            toast.error(
-                error.response?.data?.message || "Failed to load risk data",
-            );
-        } finally {
-            setLoadingRisks(false);
-        }
-    }, [selectedProject]);
+                setRisks(risksRes.data.data.risks || []);
+                setProjectHealth(healthRes.data.data);
+                setTopRiskTasks(topTasksRes.data.data.topTasks || []);
+                setRiskTimeline(timelineRes.data.data.timeline || []);
+            } catch (error) {
+                if (!background) {
+                    toast.error(
+                        error.response?.data?.message ||
+                            "Failed to load risk data",
+                    );
+                }
+            } finally {
+                if (!background) setLoadingRisks(false);
+            }
+        },
+        [selectedProject],
+    );
+
+    usePolling(() => fetchRiskData({ background: true }), 30000);
 
     useEffect(() => {
         fetchProjects();
@@ -227,7 +237,7 @@ const Risks = () => {
                         </select>
                     </div>
                     <button
-                        onClick={fetchRiskData}
+                        onClick={() => fetchRiskData()}
                         disabled={loadingRisks}
                         className="flex items-center gap-2 px-4 py-2.5 bg-subtle hover:bg-line text-ink rounded-xl transition-all border border-line"
                     >

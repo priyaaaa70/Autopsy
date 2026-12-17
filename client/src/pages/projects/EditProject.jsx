@@ -3,10 +3,13 @@ import { useParams, useNavigate } from "react-router-dom";
 import { projectsAPI } from "../../services/api";
 import { ArrowLeft, Loader2, Calendar, Trash2, Edit3 } from "lucide-react";
 import toast from "react-hot-toast";
+import { useAuth } from "../../context/useAuth";
+import { getMyRole } from "../../utils/projectRole";
 
 const EditProject = () => {
     const { projectId } = useParams();
     const navigate = useNavigate();
+    const { user } = useAuth();
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [formData, setFormData] = useState({
@@ -20,6 +23,13 @@ const EditProject = () => {
         try {
             const response = await projectsAPI.getOne(projectId);
             const projectData = response.data.data;
+            // Only admins can edit; send others back instead of showing a
+            // form the server would reject
+            if (getMyRole(projectData, user?._id) !== "admin") {
+                toast.error("Only admins can edit this project");
+                navigate(`/projects/${projectId}`, { replace: true });
+                return;
+            }
             setFormData({
                 name: projectData.name || "",
                 description: projectData.description || "",
@@ -34,7 +44,7 @@ const EditProject = () => {
         } finally {
             setLoading(false);
         }
-    }, [projectId, navigate]);
+    }, [projectId, navigate, user?._id]);
 
     useEffect(() => {
         fetchProject();

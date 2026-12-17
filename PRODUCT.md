@@ -65,7 +65,7 @@ A conventional task tracker shows what is happening. Autopsy shows what is going
   - *Risk score*: a project-level number from 0 to 100. Higher is worse; it is not a health score and not a percentage.
   - *AI insight*: the LLM explanation of a project's open risks.
 - **Not built (must not be claimed):**
-  - real-time collaboration or live updates
+  - real-time collaboration or push updates. Pages poll instead: the project page every 15 seconds, the Risk Monitor every 30, the Dashboard and Projects list every 60, and all of them when the tab regains focus. Call it "auto-refresh", not "real-time".
   - notifications outside the app
   - the "fake progress" detection mentioned in early docs
   - a working "Remember me" option
