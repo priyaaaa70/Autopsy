@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { authAPI } from "../services/api";
 import toast from "react-hot-toast";
 import { AuthContext } from "./auth-context";
+import { getErrorMessage } from "../utils/apiError";
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
@@ -42,7 +43,7 @@ export const AuthProvider = ({ children }) => {
             if (error.response?.data?.errors?.includes("EMAIL_NOT_VERIFIED")) {
                 return { success: false, needsVerification: true };
             }
-            const message = error.response?.data?.message || "Login failed";
+            const message = getErrorMessage(error, "Login failed");
             toast.error(message);
             return { success: false, error: message };
         }
@@ -56,8 +57,7 @@ export const AuthProvider = ({ children }) => {
             );
             return { success: true, data: response.data };
         } catch (error) {
-            const message =
-                error.response?.data?.message || "Registration failed";
+            const message = getErrorMessage(error, "Registration failed");
             toast.error(message);
             return { success: false, error: message };
         }
@@ -81,8 +81,10 @@ export const AuthProvider = ({ children }) => {
             toast.success("Password reset email sent!");
             return { success: true };
         } catch (error) {
-            const message =
-                error.response?.data?.message || "Failed to send reset email";
+            const message = getErrorMessage(
+                error,
+                "Failed to send reset email",
+            );
             toast.error(message);
             return { success: false, error: message };
         }
@@ -94,8 +96,7 @@ export const AuthProvider = ({ children }) => {
             toast.success("Password reset successfully!");
             return { success: true };
         } catch (error) {
-            const message =
-                error.response?.data?.message || "Failed to reset password";
+            const message = getErrorMessage(error, "Failed to reset password");
             toast.error(message);
             return { success: false, error: message };
         }
@@ -107,8 +108,7 @@ export const AuthProvider = ({ children }) => {
             toast.success("Password changed successfully!");
             return { success: true };
         } catch (error) {
-            const message =
-                error.response?.data?.message || "Failed to change password";
+            const message = getErrorMessage(error, "Failed to change password");
             toast.error(message);
             return { success: false, error: message };
         }
@@ -120,9 +120,10 @@ export const AuthProvider = ({ children }) => {
             toast.success("Verification email sent! Please check your inbox.");
             return { success: true };
         } catch (error) {
-            const message =
-                error.response?.data?.message ||
-                "Failed to send verification email";
+            const message = getErrorMessage(
+                error,
+                "Failed to send verification email",
+            );
             toast.error(message);
             return { success: false, error: message };
         }

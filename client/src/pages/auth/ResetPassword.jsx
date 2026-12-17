@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
+import { getPasswordError, PASSWORD_HINT } from "../../utils/password";
 import { Lock, Loader2, ArrowLeft } from "lucide-react";
 
 const ResetPassword = () => {
@@ -28,8 +29,9 @@ const ResetPassword = () => {
             return;
         }
 
-        if (formData.password.length < 8) {
-            setError("Password must be at least 8 characters");
+        const passwordError = getPasswordError(formData.password);
+        if (passwordError) {
+            setError(passwordError);
             return;
         }
 
@@ -86,6 +88,9 @@ const ResetPassword = () => {
                                     placeholder="Enter new password"
                                 />
                             </div>
+                            <p className="mt-1.5 text-xs text-muted">
+                                {PASSWORD_HINT}
+                            </p>
                         </div>
 
                         <div>

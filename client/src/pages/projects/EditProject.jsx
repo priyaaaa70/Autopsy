@@ -5,6 +5,7 @@ import { ArrowLeft, Loader2, Calendar, Trash2, Edit3 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "../../context/useAuth";
 import { getMyRole } from "../../utils/projectRole";
+import { getErrorMessage } from "../../utils/apiError";
 
 const EditProject = () => {
     const { projectId } = useParams();
@@ -69,9 +70,7 @@ const EditProject = () => {
             toast.success("Project updated successfully");
             navigate(`/projects/${projectId}`);
         } catch (err) {
-            toast.error(
-                err.response?.data?.message || "Failed to update project",
-            );
+            toast.error(getErrorMessage(err, "Failed to update project"));
         } finally {
             setSaving(false);
         }

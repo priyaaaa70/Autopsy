@@ -40,10 +40,16 @@ const userLoginValidator = () => {
 const userChangePasswordValidator = () => {
     return [
         body("oldPassword").notEmpty().withMessage("Old password is required"),
+        // Same strength rule as register and reset
         body("newPassword")
             .notEmpty()
             .withMessage("New password is required")
-            .isLength({ min: 8 }),
+            .isLength({ min: 8 })
+            .withMessage("Password must be at least 8 characters long")
+            .isStrongPassword()
+            .withMessage(
+                "Password must contain at least one uppercase letter, one lowercase letter, one number, and one symbol",
+            ),
     ];
 };
 

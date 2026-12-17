@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../context/useAuth";
+import { getPasswordError, PASSWORD_HINT } from "../utils/password";
 import { User, Lock, Loader2, Save } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -24,8 +25,9 @@ const Settings = () => {
             return;
         }
 
-        if (passwordForm.newPassword.length < 8) {
-            toast.error("Password must be at least 8 characters");
+        const passwordError = getPasswordError(passwordForm.newPassword);
+        if (passwordError) {
+            toast.error(passwordError);
             return;
         }
 
@@ -163,6 +165,9 @@ const Settings = () => {
                             className="w-full px-4 py-3 bg-subtle border border-line rounded-xl text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-400 transition-all input-glow"
                             placeholder="Enter new password"
                         />
+                        <p className="mt-1.5 text-xs text-muted">
+                            {PASSWORD_HINT}
+                        </p>
                     </div>
 
                     <div>

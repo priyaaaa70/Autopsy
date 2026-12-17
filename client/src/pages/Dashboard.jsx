@@ -20,6 +20,7 @@ import {
 import { useAuth } from "../context/useAuth";
 import { projectsAPI, risksAPI, tasksAPI } from "../services/api";
 import { usePolling } from "../hooks/usePolling";
+import { getErrorMessage } from "../utils/apiError";
 
 // Same thresholds the API uses for its health message
 const riskLevel = (score) => {
@@ -181,10 +182,7 @@ const Dashboard = () => {
             setError(null);
         } catch (err) {
             if (!background) {
-                setError(
-                    err.response?.data?.message ||
-                        "Could not load your projects",
-                );
+                setError(getErrorMessage(err, "Could not load your projects"));
             }
         } finally {
             setLoading(false);

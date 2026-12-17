@@ -63,6 +63,36 @@ describe("login", () => {
     });
 });
 
+describe("change password", () => {
+    const change = (token, newPassword) =>
+        api
+            .post("/api/auth/change-password")
+            .set(auth(token))
+            .send({ oldPassword: "Passw0rd!x", newPassword });
+
+    it("rejects a weak new password with the rule in errors", async () => {
+        const { token } = await createUser("alice");
+        const res = await change(token, "password123");
+
+        assert.equal(res.status, 422);
+        assert.match(
+            res.body.errors[0].newPassword,
+            /uppercase letter, one lowercase letter, one number, and one symbol/,
+        );
+    });
+
+    it("accepts a strong new password", async () => {
+        const { token } = await createUser("alice");
+        const res = await change(token, "N3w!Passw0rd");
+        assert.equal(res.status, 200);
+
+        const login = await api
+            .post("/api/auth/login")
+            .send({ email: "alice@test.local", password: "N3w!Passw0rd" });
+        assert.equal(login.status, 200);
+    });
+});
+
 describe("user lookup is limited to project co-members", () => {
     let alice, bob, carol;
 

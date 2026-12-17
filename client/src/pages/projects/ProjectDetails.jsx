@@ -37,6 +37,7 @@ import Modal from "../../components/Modal";
 import { useAuth } from "../../context/useAuth";
 import { getMyRole } from "../../utils/projectRole";
 import { usePolling } from "../../hooks/usePolling";
+import { getErrorMessage } from "../../utils/apiError";
 
 // The Markdown renderer is large, so it loads only once an insight is shown
 const InsightText = lazy(() => import("../../components/InsightText"));
@@ -165,7 +166,7 @@ const ProjectDetails = () => {
             });
             fetchProjectData();
         } catch (err) {
-            toast.error(err.response?.data?.message || "Failed to save task");
+            toast.error(getErrorMessage(err, "Failed to save task"));
         }
     };
 
@@ -210,9 +211,7 @@ const ProjectDetails = () => {
             setShowMemberModal(false);
             fetchProjectData();
         } catch (error) {
-            toast.error(
-                error.response?.data?.message || "Failed to add member",
-            );
+            toast.error(getErrorMessage(error, "Failed to add member"));
         }
     };
 
@@ -224,9 +223,7 @@ const ProjectDetails = () => {
             setSelectedMember(null);
             fetchProjectData();
         } catch (error) {
-            toast.error(
-                error.response?.data?.message || "Failed to update role",
-            );
+            toast.error(getErrorMessage(error, "Failed to update role"));
         }
     };
 
@@ -244,9 +241,7 @@ const ProjectDetails = () => {
             setOpenMemberMenu(null);
             fetchProjectData();
         } catch (error) {
-            toast.error(
-                error.response?.data?.message || "Failed to remove member",
-            );
+            toast.error(getErrorMessage(error, "Failed to remove member"));
         }
     };
 
@@ -258,8 +253,7 @@ const ProjectDetails = () => {
             fetchProjectData();
         } catch (error) {
             toast.error(
-                error.response?.data?.message ||
-                    "Failed to update project status",
+                getErrorMessage(error, "Failed to update project status"),
             );
         }
     };

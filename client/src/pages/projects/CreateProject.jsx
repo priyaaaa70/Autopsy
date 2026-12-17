@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { projectsAPI } from "../../services/api";
 import { ArrowLeft, Loader2, Calendar, FolderPlus } from "lucide-react";
 import toast from "react-hot-toast";
+import { getErrorMessage } from "../../utils/apiError";
 
 const CreateProject = () => {
     const navigate = useNavigate();
@@ -42,9 +43,7 @@ const CreateProject = () => {
             toast.success("Project created successfully");
             navigate(`/projects/${response.data.data._id}`);
         } catch (error) {
-            toast.error(
-                error.response?.data?.message || "Failed to create project",
-            );
+            toast.error(getErrorMessage(error, "Failed to create project"));
         } finally {
             setLoading(false);
         }

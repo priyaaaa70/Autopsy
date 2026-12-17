@@ -16,6 +16,7 @@ import {
 import { format, subDays } from "date-fns";
 import toast from "react-hot-toast";
 import { usePolling } from "../hooks/usePolling";
+import { getErrorMessage } from "../utils/apiError";
 
 const Risks = () => {
     const [projects, setProjects] = useState([]);
@@ -53,8 +54,7 @@ const Risks = () => {
             } catch (error) {
                 if (!background) {
                     toast.error(
-                        error.response?.data?.message ||
-                            "Failed to load risk data",
+                        getErrorMessage(error, "Failed to load risk data"),
                     );
                 }
             } finally {
@@ -86,9 +86,7 @@ const Risks = () => {
                 setSelectedProject(projectList[0]._id);
             }
         } catch (error) {
-            setLoadError(
-                error.response?.data?.message || "Failed to load projects",
-            );
+            setLoadError(getErrorMessage(error, "Failed to load projects"));
         } finally {
             setLoading(false);
         }
@@ -100,9 +98,7 @@ const Risks = () => {
             toast.success("Risk marked as resolved");
             fetchRiskData();
         } catch (error) {
-            toast.error(
-                error.response?.data?.message || "Failed to resolve risk",
-            );
+            toast.error(getErrorMessage(error, "Failed to resolve risk"));
         }
     };
 

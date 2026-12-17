@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
+import { getPasswordError, PASSWORD_HINT } from "../../utils/password";
 import {
     Mail,
     Lock,
@@ -36,8 +37,9 @@ const Register = () => {
             newErrors.username = "Username must be at least 3 characters";
         }
 
-        if (formData.password.length < 8) {
-            newErrors.password = "Password must be at least 8 characters";
+        const passwordError = getPasswordError(formData.password);
+        if (passwordError) {
+            newErrors.password = passwordError;
         }
 
         if (formData.password !== formData.confirmPassword) {
@@ -246,7 +248,7 @@ const Register = () => {
                                     </p>
                                 )}
                                 <p className="mt-1.5 text-xs text-muted">
-                                    Must be at least 8 characters
+                                    {PASSWORD_HINT}
                                 </p>
                             </div>
 
